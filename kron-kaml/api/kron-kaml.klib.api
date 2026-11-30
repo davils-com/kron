@@ -1,0 +1,61 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kron-kaml>
+abstract interface com.davils.kron.kaml/RecordStorage { // com.davils.kron.kaml/RecordStorage|null[0]
+    abstract suspend fun delete(com.davils.kron.core/JobId) // com.davils.kron.kaml/RecordStorage.delete|delete(com.davils.kron.core.JobId){}[0]
+    abstract suspend fun read(com.davils.kron.core/JobId): kotlin/String? // com.davils.kron.kaml/RecordStorage.read|read(com.davils.kron.core.JobId){}[0]
+    abstract suspend fun write(com.davils.kron.core/JobId, kotlin/String) // com.davils.kron.kaml/RecordStorage.write|write(com.davils.kron.core.JobId;kotlin.String){}[0]
+}
+
+sealed interface com.davils.kron.kaml/RecordDecoding { // com.davils.kron.kaml/RecordDecoding|null[0]
+    final class Broken : com.davils.kron.kaml/RecordDecoding { // com.davils.kron.kaml/RecordDecoding.Broken|null[0]
+        final val reason // com.davils.kron.kaml/RecordDecoding.Broken.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kron.kaml/RecordDecoding.Broken.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.kaml/RecordDecoding.Broken.toString|toString(){}[0]
+    }
+
+    final class Decoded : com.davils.kron.kaml/RecordDecoding { // com.davils.kron.kaml/RecordDecoding.Decoded|null[0]
+        final val record // com.davils.kron.kaml/RecordDecoding.Decoded.record|{}record[0]
+            final fun <get-record>(): com.davils.kron.core/JobRecord // com.davils.kron.kaml/RecordDecoding.Decoded.record.<get-record>|<get-record>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.kaml/RecordDecoding.Decoded.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kron.kaml/JobRecordCodec { // com.davils.kron.kaml/JobRecordCodec|null[0]
+    constructor <init>(com.davils.kaml.core/Yaml = ...) // com.davils.kron.kaml/JobRecordCodec.<init>|<init>(com.davils.kaml.core.Yaml){}[0]
+
+    final val yaml // com.davils.kron.kaml/JobRecordCodec.yaml|{}yaml[0]
+        final fun <get-yaml>(): com.davils.kaml.core/Yaml // com.davils.kron.kaml/JobRecordCodec.yaml.<get-yaml>|<get-yaml>(){}[0]
+
+    final fun decode(kotlin/String): com.davils.kron.kaml/RecordDecoding // com.davils.kron.kaml/JobRecordCodec.decode|decode(kotlin.String){}[0]
+    final fun encode(com.davils.kron.core/JobRecord): kotlin/String // com.davils.kron.kaml/JobRecordCodec.encode|encode(com.davils.kron.core.JobRecord){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.kaml/JobRecordCodec.toString|toString(){}[0]
+}
+
+final class com.davils.kron.kaml/YamlJobStore : com.davils.kron.core/JobStore { // com.davils.kron.kaml/YamlJobStore|null[0]
+    constructor <init>(com.davils.kron.kaml/RecordStorage, com.davils.kron.kaml/JobRecordCodec = ...) // com.davils.kron.kaml/YamlJobStore.<init>|<init>(com.davils.kron.kaml.RecordStorage;com.davils.kron.kaml.JobRecordCodec){}[0]
+
+    final val brokenRecords // com.davils.kron.kaml/YamlJobStore.brokenRecords|{}brokenRecords[0]
+        final fun <get-brokenRecords>(): kotlin/Long // com.davils.kron.kaml/YamlJobStore.brokenRecords.<get-brokenRecords>|<get-brokenRecords>(){}[0]
+    final val codec // com.davils.kron.kaml/YamlJobStore.codec|{}codec[0]
+        final fun <get-codec>(): com.davils.kron.kaml/JobRecordCodec // com.davils.kron.kaml/YamlJobStore.codec.<get-codec>|<get-codec>(){}[0]
+    final val storage // com.davils.kron.kaml/YamlJobStore.storage|{}storage[0]
+        final fun <get-storage>(): com.davils.kron.kaml/RecordStorage // com.davils.kron.kaml/YamlJobStore.storage.<get-storage>|<get-storage>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kron.kaml/YamlJobStore.toString|toString(){}[0]
+    final suspend fun load(com.davils.kron.core/JobId): com.davils.kron.core/JobRecord? // com.davils.kron.kaml/YamlJobStore.load|load(com.davils.kron.core.JobId){}[0]
+    final suspend fun remove(com.davils.kron.core/JobId) // com.davils.kron.kaml/YamlJobStore.remove|remove(com.davils.kron.core.JobId){}[0]
+    final suspend fun save(com.davils.kron.core/JobRecord) // com.davils.kron.kaml/YamlJobStore.save|save(com.davils.kron.core.JobRecord){}[0]
+}
+
+final object com.davils.kron.kaml/RecordLimits { // com.davils.kron.kaml/RecordLimits|null[0]
+    final const val MAX_TEXT_LENGTH // com.davils.kron.kaml/RecordLimits.MAX_TEXT_LENGTH|{}MAX_TEXT_LENGTH[0]
+        final fun <get-MAX_TEXT_LENGTH>(): kotlin/Int // com.davils.kron.kaml/RecordLimits.MAX_TEXT_LENGTH.<get-MAX_TEXT_LENGTH>|<get-MAX_TEXT_LENGTH>(){}[0]
+}

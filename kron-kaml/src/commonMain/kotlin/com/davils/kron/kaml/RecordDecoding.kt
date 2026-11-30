@@ -1,0 +1,58 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kron.kaml
+
+import com.davils.kron.core.JobRecord
+
+/**
+ * The result of [JobRecordCodec.decode].
+ *
+ * @since 1.0.0
+ */
+public sealed interface RecordDecoding {
+    /**
+     * The text holds a record.
+     *
+     * @property record the record.
+     * @since 1.0.0
+     */
+    public class Decoded internal constructor(public val record: JobRecord) : RecordDecoding {
+        /**
+         * Returns the result.
+         *
+         * @return the result.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Decoded($record)"
+    }
+
+    /**
+     * The text holds no valid record.
+     *
+     * @property reason why, as constant text that never repeats the input.
+     * @since 1.0.0
+     */
+    public class Broken internal constructor(public val reason: String) : RecordDecoding {
+        /**
+         * Returns the result.
+         *
+         * @return the result.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Broken($reason)"
+    }
+}

@@ -1,0 +1,46 @@
+public final class com/davils/kron/kaml/JobRecordCodec {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kaml/core/Yaml;)V
+	public synthetic fun <init> (Lcom/davils/kaml/core/Yaml;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun decode (Ljava/lang/String;)Lcom/davils/kron/kaml/RecordDecoding;
+	public final fun encode (Lcom/davils/kron/core/JobRecord;)Ljava/lang/String;
+	public final fun getYaml ()Lcom/davils/kaml/core/Yaml;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kron/kaml/RecordDecoding {
+}
+
+public final class com/davils/kron/kaml/RecordDecoding$Broken : com/davils/kron/kaml/RecordDecoding {
+	public final fun getReason ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kron/kaml/RecordDecoding$Decoded : com/davils/kron/kaml/RecordDecoding {
+	public final fun getRecord ()Lcom/davils/kron/core/JobRecord;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kron/kaml/RecordLimits {
+	public static final field INSTANCE Lcom/davils/kron/kaml/RecordLimits;
+	public static final field MAX_TEXT_LENGTH I
+}
+
+public abstract interface class com/davils/kron/kaml/RecordStorage {
+	public abstract fun delete-8fA6pzc (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun read-8fA6pzc (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun write-bhcYqak (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kron/kaml/YamlJobStore : com/davils/kron/core/JobStore {
+	public fun <init> (Lcom/davils/kron/kaml/RecordStorage;Lcom/davils/kron/kaml/JobRecordCodec;)V
+	public synthetic fun <init> (Lcom/davils/kron/kaml/RecordStorage;Lcom/davils/kron/kaml/JobRecordCodec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBrokenRecords ()J
+	public final fun getCodec ()Lcom/davils/kron/kaml/JobRecordCodec;
+	public final fun getStorage ()Lcom/davils/kron/kaml/RecordStorage;
+	public fun load-8fA6pzc (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun remove-8fA6pzc (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Lcom/davils/kron/core/JobRecord;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
