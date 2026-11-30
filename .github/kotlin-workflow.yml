@@ -1,0 +1,156 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# What the pipeline of kron does. Every key overrides a default of
+# actions/plan/defaults.yml in davils-com/kotlin-workflow; a key that is not there stops the run.
+version: 1
+gradle:
+  args: ["--stacktrace"]
+
+check:
+  tasks: [check]
+  reproducible:
+    clean-tasks:
+      - ":kron-core:clean"
+      - ":kron-testing:clean"
+      - ":kron-kaml:clean"
+      - ":kron-knot:clean"
+      - ":kron-kheck:clean"
+    tasks:
+      - ":kron-core:jvmJar"
+      - ":kron-testing:jvmJar"
+      - ":kron-kaml:jvmJar"
+      - ":kron-knot:jvmJar"
+      - ":kron-kheck:jvmJar"
+    artifacts:
+      - "kron-core/build/libs/*.jar"
+      - "kron-testing/build/libs/*.jar"
+      - "kron-kaml/build/libs/*.jar"
+      - "kron-knot/build/libs/*.jar"
+      - "kron-kheck/build/libs/*.jar"
+
+policy:
+  # Timers and scheduling differ on Windows, so develop, main and a tag run there too.
+  push-develop:
+    stages: [check, snapshot]
+    os: [ubuntu-latest, windows-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  push-main:
+    os: [ubuntu-latest, windows-latest]
+    overrides:
+      check:
+        reproducible: { enabled: true }
+  tag:
+    os: [ubuntu-latest, windows-latest]
+
+security:
+  gradle:
+    tasks:
+      - "kreateAssurance"
+  dependency-submission:
+    enabled: false
+
+publish:
+  build-tasks: [assemble]
+  tasks:
+    - ":kron-core:publishAllPublicationsToDavilsRepository"
+    - ":kron-testing:publishAllPublicationsToDavilsRepository"
+    - ":kron-kaml:publishAllPublicationsToDavilsRepository"
+    - ":kron-knot:publishAllPublicationsToDavilsRepository"
+    - ":kron-kheck:publishAllPublicationsToDavilsRepository"
+    - ":kron-bom:publishAllPublicationsToDavilsRepository"
+
+snapshot:
+  # kron's own build makes every build without a release tag a snapshot.
+  kreate-snapshot: false
+
+release:
+  publications:
+    discovery: explicit
+    # In upload order: the publication of every target before the multiplatform publication that names them.
+    list:
+      - path: com/davils/kron-core-jvm
+        artifact: kron-core-jvm
+        task: ":kron-core:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kron-core-wasm-js
+        artifact: kron-core-wasm-js
+        task: ":kron-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-core
+        artifact: kron-core
+        task: ":kron-core:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kron-testing-jvm
+        artifact: kron-testing-jvm
+        task: ":kron-testing:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kron-testing-wasm-js
+        artifact: kron-testing-wasm-js
+        task: ":kron-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-testing
+        artifact: kron-testing
+        task: ":kron-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kron-kaml-jvm
+        artifact: kron-kaml-jvm
+        task: ":kron-kaml:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kron-kaml-wasm-js
+        artifact: kron-kaml-wasm-js
+        task: ":kron-kaml:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-kaml
+        artifact: kron-kaml
+        task: ":kron-kaml:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kron-knot-jvm
+        artifact: kron-knot-jvm
+        task: ":kron-knot:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kron-knot-wasm-js
+        artifact: kron-knot-wasm-js
+        task: ":kron-knot:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-knot
+        artifact: kron-knot
+        task: ":kron-knot:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kron-kheck-jvm
+        artifact: kron-kheck-jvm
+        task: ":kron-kheck:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kron-kheck-wasm-js
+        artifact: kron-kheck-wasm-js
+        task: ":kron-kheck:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-kheck
+        artifact: kron-kheck
+        task: ":kron-kheck:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kron-bom
+        artifact: kron-bom
+        task: ":kron-bom:publishMavenPublicationToDavilsRepository"
+  attest:
+    subjects:
+      - "kron-core/build/libs/*.jar"
+      - "kron-core/build/libs/*.klib"
+      - "kron-testing/build/libs/*.jar"
+      - "kron-testing/build/libs/*.klib"
+      - "kron-kaml/build/libs/*.jar"
+      - "kron-kaml/build/libs/*.klib"
+      - "kron-knot/build/libs/*.jar"
+      - "kron-knot/build/libs/*.klib"
+      - "kron-kheck/build/libs/*.jar"
+      - "kron-kheck/build/libs/*.klib"
+  github-release:
+    enabled: false
+
+# How a pull request of Dependabot repairs itself, see CONTRIBUTING.md, "Changing a Dependency".
+dependencies:
+  lock:
+    invocations:
+      - ["kreateResolveAndLockAll", "--write-locks", "--no-configuration-cache"]
+  verification:
+    tasks: [check]
