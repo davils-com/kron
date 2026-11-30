@@ -1,0 +1,11 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kron-knot>
+final fun (com.davils.knot.shutdown/Shutdown).com.davils.kron.knot/adopt(com.davils.kron.core/Scheduler, kotlin.time/Duration = ..., kotlin/String = ...): com.davils.knot.shutdown/ShutdownRegistration // com.davils.kron.knot/adopt|adopt@com.davils.knot.shutdown.Shutdown(com.davils.kron.core.Scheduler;kotlin.time.Duration;kotlin.String){}[0]
+final fun (com.davils.knot.shutdown/ShutdownPlanBuilder<*>).com.davils.kron.knot/scheduler(com.davils.kron.core/Scheduler, kotlin.time/Duration = ..., kotlin/String = ...) // com.davils.kron.knot/scheduler|scheduler@com.davils.knot.shutdown.ShutdownPlanBuilder<*>(com.davils.kron.core.Scheduler;kotlin.time.Duration;kotlin.String){}[0]
+final fun (com.davils.kron.core/Scheduler).com.davils.kron.knot/reportFailures(com.davils.knot.failure/FailureHandler, kotlinx.coroutines/CoroutineScope): kotlinx.coroutines/Job // com.davils.kron.knot/reportFailures|reportFailures@com.davils.kron.core.Scheduler(com.davils.knot.failure.FailureHandler;kotlinx.coroutines.CoroutineScope){}[0]

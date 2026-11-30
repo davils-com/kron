@@ -1,0 +1,11 @@
+public final class com/davils/kron/knot/SchedulerFailuresKt {
+	public static final fun reportFailures (Lcom/davils/kron/core/Scheduler;Lcom/davils/knot/failure/FailureHandler;Lkotlinx/coroutines/CoroutineScope;)Lkotlinx/coroutines/Job;
+}
+
+public final class com/davils/kron/knot/SchedulerShutdownsKt {
+	public static final fun adopt-exY8QGI (Lcom/davils/knot/shutdown/Shutdown;Lcom/davils/kron/core/Scheduler;JLjava/lang/String;)Lcom/davils/knot/shutdown/ShutdownRegistration;
+	public static synthetic fun adopt-exY8QGI$default (Lcom/davils/knot/shutdown/Shutdown;Lcom/davils/kron/core/Scheduler;JLjava/lang/String;ILjava/lang/Object;)Lcom/davils/knot/shutdown/ShutdownRegistration;
+	public static final fun scheduler-exY8QGI (Lcom/davils/knot/shutdown/ShutdownPlanBuilder;Lcom/davils/kron/core/Scheduler;JLjava/lang/String;)V
+	public static synthetic fun scheduler-exY8QGI$default (Lcom/davils/knot/shutdown/ShutdownPlanBuilder;Lcom/davils/kron/core/Scheduler;JLjava/lang/String;ILjava/lang/Object;)V
+}
+
