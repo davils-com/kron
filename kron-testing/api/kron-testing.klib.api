@@ -1,0 +1,29 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kron-testing>
+final class com.davils.kron.testing/MemoryJobStore : com.davils.kron.core/JobStore { // com.davils.kron.testing/MemoryJobStore|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kron.core/JobRecord> = ...) // com.davils.kron.testing/MemoryJobStore.<init>|<init>(kotlin.collections.List<com.davils.kron.core.JobRecord>){}[0]
+
+    final val records // com.davils.kron.testing/MemoryJobStore.records|{}records[0]
+        final fun <get-records>(): kotlin.collections/Map<com.davils.kron.core/JobId, com.davils.kron.core/JobRecord> // com.davils.kron.testing/MemoryJobStore.records.<get-records>|<get-records>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kron.testing/MemoryJobStore.toString|toString(){}[0]
+    final suspend fun load(com.davils.kron.core/JobId): com.davils.kron.core/JobRecord? // com.davils.kron.testing/MemoryJobStore.load|load(com.davils.kron.core.JobId){}[0]
+    final suspend fun remove(com.davils.kron.core/JobId) // com.davils.kron.testing/MemoryJobStore.remove|remove(com.davils.kron.core.JobId){}[0]
+    final suspend fun save(com.davils.kron.core/JobRecord) // com.davils.kron.testing/MemoryJobStore.save|save(com.davils.kron.core.JobRecord){}[0]
+}
+
+final class com.davils.kron.testing/VirtualClock : kotlin.time/Clock { // com.davils.kron.testing/VirtualClock|null[0]
+    constructor <init>(kotlin.time/TimeSource.WithComparableMarks, kotlin.time/Instant = ...) // com.davils.kron.testing/VirtualClock.<init>|<init>(kotlin.time.TimeSource.WithComparableMarks;kotlin.time.Instant){}[0]
+
+    final val start // com.davils.kron.testing/VirtualClock.start|{}start[0]
+        final fun <get-start>(): kotlin.time/Instant // com.davils.kron.testing/VirtualClock.start.<get-start>|<get-start>(){}[0]
+
+    final fun now(): kotlin.time/Instant // com.davils.kron.testing/VirtualClock.now|now(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.testing/VirtualClock.toString|toString(){}[0]
+}
