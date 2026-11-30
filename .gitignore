@@ -47,6 +47,3 @@ bin/
 
 # The Node.js runtime of the Wasm tests; it pins no published dependency.
 kotlin-js-store/
-
-### IDE ###
-.idea/
