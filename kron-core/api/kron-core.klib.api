@@ -1,0 +1,539 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kron-core>
+final enum class com.davils.kron.core.job/Misfire : kotlin/Enum<com.davils.kron.core.job/Misfire> { // com.davils.kron.core.job/Misfire|null[0]
+    enum entry RunOnce // com.davils.kron.core.job/Misfire.RunOnce|null[0]
+    enum entry Skip // com.davils.kron.core.job/Misfire.Skip|null[0]
+
+    final val entries // com.davils.kron.core.job/Misfire.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kron.core.job/Misfire> // com.davils.kron.core.job/Misfire.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kron.core.job/Misfire // com.davils.kron.core.job/Misfire.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kron.core.job/Misfire> // com.davils.kron.core.job/Misfire.values|values#static(){}[0]
+}
+
+final enum class com.davils.kron.core.job/Overlap : kotlin/Enum<com.davils.kron.core.job/Overlap> { // com.davils.kron.core.job/Overlap|null[0]
+    enum entry Concurrent // com.davils.kron.core.job/Overlap.Concurrent|null[0]
+    enum entry Queue // com.davils.kron.core.job/Overlap.Queue|null[0]
+    enum entry Skip // com.davils.kron.core.job/Overlap.Skip|null[0]
+
+    final val entries // com.davils.kron.core.job/Overlap.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kron.core.job/Overlap> // com.davils.kron.core.job/Overlap.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kron.core.job/Overlap // com.davils.kron.core.job/Overlap.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kron.core.job/Overlap> // com.davils.kron.core.job/Overlap.values|values#static(){}[0]
+}
+
+final enum class com.davils.kron.core.trigger/EveryMode : kotlin/Enum<com.davils.kron.core.trigger/EveryMode> { // com.davils.kron.core.trigger/EveryMode|null[0]
+    enum entry FixedDelay // com.davils.kron.core.trigger/EveryMode.FixedDelay|null[0]
+    enum entry FixedRate // com.davils.kron.core.trigger/EveryMode.FixedRate|null[0]
+
+    final val entries // com.davils.kron.core.trigger/EveryMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kron.core.trigger/EveryMode> // com.davils.kron.core.trigger/EveryMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kron.core.trigger/EveryMode // com.davils.kron.core.trigger/EveryMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kron.core.trigger/EveryMode> // com.davils.kron.core.trigger/EveryMode.values|values#static(){}[0]
+}
+
+final enum class com.davils.kron.core/JobOutcome : kotlin/Enum<com.davils.kron.core/JobOutcome> { // com.davils.kron.core/JobOutcome|null[0]
+    enum entry Failed // com.davils.kron.core/JobOutcome.Failed|null[0]
+    enum entry Succeeded // com.davils.kron.core/JobOutcome.Succeeded|null[0]
+    enum entry TimedOut // com.davils.kron.core/JobOutcome.TimedOut|null[0]
+
+    final val entries // com.davils.kron.core/JobOutcome.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kron.core/JobOutcome> // com.davils.kron.core/JobOutcome.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kron.core/JobOutcome // com.davils.kron.core/JobOutcome.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kron.core/JobOutcome> // com.davils.kron.core/JobOutcome.values|values#static(){}[0]
+}
+
+abstract interface com.davils.kron.core/JobStore { // com.davils.kron.core/JobStore|null[0]
+    abstract suspend fun load(com.davils.kron.core/JobId): com.davils.kron.core/JobRecord? // com.davils.kron.core/JobStore.load|load(com.davils.kron.core.JobId){}[0]
+    abstract suspend fun remove(com.davils.kron.core/JobId) // com.davils.kron.core/JobStore.remove|remove(com.davils.kron.core.JobId){}[0]
+    abstract suspend fun save(com.davils.kron.core/JobRecord) // com.davils.kron.core/JobStore.save|save(com.davils.kron.core.JobRecord){}[0]
+
+    final object None : com.davils.kron.core/JobStore { // com.davils.kron.core/JobStore.None|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobStore.None.toString|toString(){}[0]
+        final suspend fun load(com.davils.kron.core/JobId): com.davils.kron.core/JobRecord? // com.davils.kron.core/JobStore.None.load|load(com.davils.kron.core.JobId){}[0]
+        final suspend fun remove(com.davils.kron.core/JobId) // com.davils.kron.core/JobStore.None.remove|remove(com.davils.kron.core.JobId){}[0]
+        final suspend fun save(com.davils.kron.core/JobRecord) // com.davils.kron.core/JobStore.None.save|save(com.davils.kron.core.JobRecord){}[0]
+    }
+}
+
+sealed interface com.davils.kron.core.cron/CronParsing { // com.davils.kron.core.cron/CronParsing|null[0]
+    final class Invalid : com.davils.kron.core.cron/CronParsing { // com.davils.kron.core.cron/CronParsing.Invalid|null[0]
+        final val reason // com.davils.kron.core.cron/CronParsing.Invalid.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kron.core.cron/CronParsing.Invalid.reason.<get-reason>|<get-reason>(){}[0]
+        final val text // com.davils.kron.core.cron/CronParsing.Invalid.text|{}text[0]
+            final fun <get-text>(): kotlin/String // com.davils.kron.core.cron/CronParsing.Invalid.text.<get-text>|<get-text>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.cron/CronParsing.Invalid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core.cron/CronParsing.Invalid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core.cron/CronParsing.Invalid.toString|toString(){}[0]
+    }
+
+    final class Parsed : com.davils.kron.core.cron/CronParsing { // com.davils.kron.core.cron/CronParsing.Parsed|null[0]
+        final val expression // com.davils.kron.core.cron/CronParsing.Parsed.expression|{}expression[0]
+            final fun <get-expression>(): com.davils.kron.core.cron/CronExpression // com.davils.kron.core.cron/CronParsing.Parsed.expression.<get-expression>|<get-expression>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.cron/CronParsing.Parsed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core.cron/CronParsing.Parsed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core.cron/CronParsing.Parsed.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kron.core.trigger/Trigger : com.davils.kore.core.validation/Validatable { // com.davils.kron.core.trigger/Trigger|null[0]
+    abstract val fingerprint // com.davils.kron.core.trigger/Trigger.fingerprint|{}fingerprint[0]
+        abstract fun <get-fingerprint>(): kotlin/String // com.davils.kron.core.trigger/Trigger.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+
+    final class Cron : com.davils.kron.core.trigger/Trigger { // com.davils.kron.core.trigger/Trigger.Cron|null[0]
+        final val expression // com.davils.kron.core.trigger/Trigger.Cron.expression|{}expression[0]
+            final fun <get-expression>(): com.davils.kron.core.cron/CronExpression // com.davils.kron.core.trigger/Trigger.Cron.expression.<get-expression>|<get-expression>(){}[0]
+        final val fingerprint // com.davils.kron.core.trigger/Trigger.Cron.fingerprint|{}fingerprint[0]
+            final fun <get-fingerprint>(): kotlin/String // com.davils.kron.core.trigger/Trigger.Cron.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+        final val zone // com.davils.kron.core.trigger/Trigger.Cron.zone|{}zone[0]
+            final fun <get-zone>(): kotlinx.datetime/TimeZone? // com.davils.kron.core.trigger/Trigger.Cron.zone.<get-zone>|<get-zone>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kron.core.trigger/Trigger.Cron.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.trigger/Trigger.Cron.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core.trigger/Trigger.Cron.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core.trigger/Trigger.Cron.toString|toString(){}[0]
+    }
+
+    final class Delayed : com.davils.kron.core.trigger/Trigger { // com.davils.kron.core.trigger/Trigger.Delayed|null[0]
+        final val after // com.davils.kron.core.trigger/Trigger.Delayed.after|{}after[0]
+            final fun <get-after>(): kotlin.time/Duration // com.davils.kron.core.trigger/Trigger.Delayed.after.<get-after>|<get-after>(){}[0]
+        final val fingerprint // com.davils.kron.core.trigger/Trigger.Delayed.fingerprint|{}fingerprint[0]
+            final fun <get-fingerprint>(): kotlin/String // com.davils.kron.core.trigger/Trigger.Delayed.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kron.core.trigger/Trigger.Delayed.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.trigger/Trigger.Delayed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core.trigger/Trigger.Delayed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core.trigger/Trigger.Delayed.toString|toString(){}[0]
+    }
+
+    final class Every : com.davils.kron.core.trigger/Trigger { // com.davils.kron.core.trigger/Trigger.Every|null[0]
+        final val fingerprint // com.davils.kron.core.trigger/Trigger.Every.fingerprint|{}fingerprint[0]
+            final fun <get-fingerprint>(): kotlin/String // com.davils.kron.core.trigger/Trigger.Every.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+        final val initialDelay // com.davils.kron.core.trigger/Trigger.Every.initialDelay|{}initialDelay[0]
+            final fun <get-initialDelay>(): kotlin.time/Duration // com.davils.kron.core.trigger/Trigger.Every.initialDelay.<get-initialDelay>|<get-initialDelay>(){}[0]
+        final val interval // com.davils.kron.core.trigger/Trigger.Every.interval|{}interval[0]
+            final fun <get-interval>(): kotlin.time/Duration // com.davils.kron.core.trigger/Trigger.Every.interval.<get-interval>|<get-interval>(){}[0]
+        final val mode // com.davils.kron.core.trigger/Trigger.Every.mode|{}mode[0]
+            final fun <get-mode>(): com.davils.kron.core.trigger/EveryMode // com.davils.kron.core.trigger/Trigger.Every.mode.<get-mode>|<get-mode>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kron.core.trigger/Trigger.Every.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.trigger/Trigger.Every.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core.trigger/Trigger.Every.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core.trigger/Trigger.Every.toString|toString(){}[0]
+    }
+
+    final class Once : com.davils.kron.core.trigger/Trigger { // com.davils.kron.core.trigger/Trigger.Once|null[0]
+        final val at // com.davils.kron.core.trigger/Trigger.Once.at|{}at[0]
+            final fun <get-at>(): kotlin.time/Instant // com.davils.kron.core.trigger/Trigger.Once.at.<get-at>|<get-at>(){}[0]
+        final val fingerprint // com.davils.kron.core.trigger/Trigger.Once.fingerprint|{}fingerprint[0]
+            final fun <get-fingerprint>(): kotlin/String // com.davils.kron.core.trigger/Trigger.Once.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kron.core.trigger/Trigger.Once.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.trigger/Trigger.Once.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core.trigger/Trigger.Once.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core.trigger/Trigger.Once.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kron.core/JobState { // com.davils.kron.core/JobState|null[0]
+    final class Waiting : com.davils.kron.core/JobState { // com.davils.kron.core/JobState.Waiting|null[0]
+        final val next // com.davils.kron.core/JobState.Waiting.next|{}next[0]
+            final fun <get-next>(): kotlin.time/Instant // com.davils.kron.core/JobState.Waiting.next.<get-next>|<get-next>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/JobState.Waiting.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core/JobState.Waiting.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobState.Waiting.toString|toString(){}[0]
+    }
+
+    final object Cancelled : com.davils.kron.core/JobState { // com.davils.kron.core/JobState.Cancelled|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobState.Cancelled.toString|toString(){}[0]
+    }
+
+    final object Completed : com.davils.kron.core/JobState { // com.davils.kron.core/JobState.Completed|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobState.Completed.toString|toString(){}[0]
+    }
+
+    final object Paused : com.davils.kron.core/JobState { // com.davils.kron.core/JobState.Paused|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobState.Paused.toString|toString(){}[0]
+    }
+
+    final object Running : com.davils.kron.core/JobState { // com.davils.kron.core/JobState.Running|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobState.Running.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kron.core/ScheduleResult { // com.davils.kron.core/ScheduleResult|null[0]
+    final class Duplicate : com.davils.kron.core/ScheduleResult { // com.davils.kron.core/ScheduleResult.Duplicate|null[0]
+        final val id // com.davils.kron.core/ScheduleResult.Duplicate.id|{}id[0]
+            final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/ScheduleResult.Duplicate.id.<get-id>|<get-id>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/ScheduleResult.Duplicate.toString|toString(){}[0]
+    }
+
+    final class Invalid : com.davils.kron.core/ScheduleResult { // com.davils.kron.core/ScheduleResult.Invalid|null[0]
+        final val report // com.davils.kron.core/ScheduleResult.Invalid.report|{}report[0]
+            final fun <get-report>(): com.davils.kore.core.validation.report/ValidationReport // com.davils.kron.core/ScheduleResult.Invalid.report.<get-report>|<get-report>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/ScheduleResult.Invalid.toString|toString(){}[0]
+    }
+
+    final class Scheduled : com.davils.kron.core/ScheduleResult { // com.davils.kron.core/ScheduleResult.Scheduled|null[0]
+        final val job // com.davils.kron.core/ScheduleResult.Scheduled.job|{}job[0]
+            final fun <get-job>(): com.davils.kron.core/ScheduledJob // com.davils.kron.core/ScheduleResult.Scheduled.job.<get-job>|<get-job>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/ScheduleResult.Scheduled.toString|toString(){}[0]
+    }
+
+    final object Closed : com.davils.kron.core/ScheduleResult { // com.davils.kron.core/ScheduleResult.Closed|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/ScheduleResult.Closed.toString|toString(){}[0]
+    }
+
+    final object Full : com.davils.kron.core/ScheduleResult { // com.davils.kron.core/ScheduleResult.Full|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/ScheduleResult.Full.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kron.core.cron/CronExpression { // com.davils.kron.core.cron/CronExpression|null[0]
+    final val text // com.davils.kron.core.cron/CronExpression.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kron.core.cron/CronExpression.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core.cron/CronExpression.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kron.core.cron/CronExpression.hashCode|hashCode(){}[0]
+    final fun next(kotlin.time/Instant, kotlinx.datetime/TimeZone): kotlin.time/Instant? // com.davils.kron.core.cron/CronExpression.next|next(kotlin.time.Instant;kotlinx.datetime.TimeZone){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core.cron/CronExpression.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kron.core.cron/CronExpression.Companion|null[0]
+        final fun parse(kotlin/String): com.davils.kron.core.cron/CronParsing // com.davils.kron.core.cron/CronExpression.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kron.core.job/JobBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kron.core.job/JobOptions> { // com.davils.kron.core.job/JobBuilder|null[0]
+    final var isPersistent // com.davils.kron.core.job/JobBuilder.isPersistent|{}isPersistent[0]
+        final fun <get-isPersistent>(): kotlin/Boolean // com.davils.kron.core.job/JobBuilder.isPersistent.<get-isPersistent>|<get-isPersistent>(){}[0]
+        final fun <set-isPersistent>(kotlin/Boolean) // com.davils.kron.core.job/JobBuilder.isPersistent.<set-isPersistent>|<set-isPersistent>(kotlin.Boolean){}[0]
+    final var jitter // com.davils.kron.core.job/JobBuilder.jitter|{}jitter[0]
+        final fun <get-jitter>(): kotlin.time/Duration // com.davils.kron.core.job/JobBuilder.jitter.<get-jitter>|<get-jitter>(){}[0]
+        final fun <set-jitter>(kotlin.time/Duration) // com.davils.kron.core.job/JobBuilder.jitter.<set-jitter>|<set-jitter>(kotlin.time.Duration){}[0]
+    final var misfire // com.davils.kron.core.job/JobBuilder.misfire|{}misfire[0]
+        final fun <get-misfire>(): com.davils.kron.core.job/Misfire // com.davils.kron.core.job/JobBuilder.misfire.<get-misfire>|<get-misfire>(){}[0]
+        final fun <set-misfire>(com.davils.kron.core.job/Misfire) // com.davils.kron.core.job/JobBuilder.misfire.<set-misfire>|<set-misfire>(com.davils.kron.core.job.Misfire){}[0]
+    final var misfireThreshold // com.davils.kron.core.job/JobBuilder.misfireThreshold|{}misfireThreshold[0]
+        final fun <get-misfireThreshold>(): kotlin.time/Duration // com.davils.kron.core.job/JobBuilder.misfireThreshold.<get-misfireThreshold>|<get-misfireThreshold>(){}[0]
+        final fun <set-misfireThreshold>(kotlin.time/Duration) // com.davils.kron.core.job/JobBuilder.misfireThreshold.<set-misfireThreshold>|<set-misfireThreshold>(kotlin.time.Duration){}[0]
+    final var overlap // com.davils.kron.core.job/JobBuilder.overlap|{}overlap[0]
+        final fun <get-overlap>(): com.davils.kron.core.job/Overlap // com.davils.kron.core.job/JobBuilder.overlap.<get-overlap>|<get-overlap>(){}[0]
+        final fun <set-overlap>(com.davils.kron.core.job/Overlap) // com.davils.kron.core.job/JobBuilder.overlap.<set-overlap>|<set-overlap>(com.davils.kron.core.job.Overlap){}[0]
+    final var timeout // com.davils.kron.core.job/JobBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kron.core.job/JobBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kron.core.job/JobBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+
+    final fun stages(kotlin/Array<out com.davils.kontinuity.core/Stage>...) // com.davils.kron.core.job/JobBuilder.stages|stages(kotlin.Array<out|com.davils.kontinuity.core.Stage>...){}[0]
+
+    final object Companion { // com.davils.kron.core.job/JobBuilder.Companion|null[0]
+        final val DEFAULT_MISFIRE_THRESHOLD // com.davils.kron.core.job/JobBuilder.Companion.DEFAULT_MISFIRE_THRESHOLD|{}DEFAULT_MISFIRE_THRESHOLD[0]
+            final fun <get-DEFAULT_MISFIRE_THRESHOLD>(): kotlin.time/Duration // com.davils.kron.core.job/JobBuilder.Companion.DEFAULT_MISFIRE_THRESHOLD.<get-DEFAULT_MISFIRE_THRESHOLD>|<get-DEFAULT_MISFIRE_THRESHOLD>(){}[0]
+    }
+}
+
+final class com.davils.kron.core.job/JobOptions : com.davils.kore.core.validation/Validatable { // com.davils.kron.core.job/JobOptions|null[0]
+    final val isPersistent // com.davils.kron.core.job/JobOptions.isPersistent|{}isPersistent[0]
+        final fun <get-isPersistent>(): kotlin/Boolean // com.davils.kron.core.job/JobOptions.isPersistent.<get-isPersistent>|<get-isPersistent>(){}[0]
+    final val jitter // com.davils.kron.core.job/JobOptions.jitter|{}jitter[0]
+        final fun <get-jitter>(): kotlin.time/Duration // com.davils.kron.core.job/JobOptions.jitter.<get-jitter>|<get-jitter>(){}[0]
+    final val misfire // com.davils.kron.core.job/JobOptions.misfire|{}misfire[0]
+        final fun <get-misfire>(): com.davils.kron.core.job/Misfire // com.davils.kron.core.job/JobOptions.misfire.<get-misfire>|<get-misfire>(){}[0]
+    final val misfireThreshold // com.davils.kron.core.job/JobOptions.misfireThreshold|{}misfireThreshold[0]
+        final fun <get-misfireThreshold>(): kotlin.time/Duration // com.davils.kron.core.job/JobOptions.misfireThreshold.<get-misfireThreshold>|<get-misfireThreshold>(){}[0]
+    final val overlap // com.davils.kron.core.job/JobOptions.overlap|{}overlap[0]
+        final fun <get-overlap>(): com.davils.kron.core.job/Overlap // com.davils.kron.core.job/JobOptions.overlap.<get-overlap>|<get-overlap>(){}[0]
+    final val stages // com.davils.kron.core.job/JobOptions.stages|{}stages[0]
+        final fun <get-stages>(): kotlin.collections/List<com.davils.kontinuity.core/Stage> // com.davils.kron.core.job/JobOptions.stages.<get-stages>|<get-stages>(){}[0]
+    final val timeout // com.davils.kron.core.job/JobOptions.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kron.core.job/JobOptions.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kron.core.job/JobOptions.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core.job/JobOptions.toString|toString(){}[0]
+}
+
+final class com.davils.kron.core/JobContext { // com.davils.kron.core/JobContext|null[0]
+    final val firedAt // com.davils.kron.core/JobContext.firedAt|{}firedAt[0]
+        final fun <get-firedAt>(): kotlin.time/Instant // com.davils.kron.core/JobContext.firedAt.<get-firedAt>|<get-firedAt>(){}[0]
+    final val id // com.davils.kron.core/JobContext.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/JobContext.id.<get-id>|<get-id>(){}[0]
+    final val lastRun // com.davils.kron.core/JobContext.lastRun|{}lastRun[0]
+        final fun <get-lastRun>(): com.davils.kron.core/JobRun? // com.davils.kron.core/JobContext.lastRun.<get-lastRun>|<get-lastRun>(){}[0]
+    final val scheduledAt // com.davils.kron.core/JobContext.scheduledAt|{}scheduledAt[0]
+        final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kron.core/JobContext.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kron.core/JobContext.toString|toString(){}[0]
+}
+
+final class com.davils.kron.core/JobRecord { // com.davils.kron.core/JobRecord|null[0]
+    constructor <init>(com.davils.kron.core/JobId, kotlin/String, kotlin.time/Instant? = ..., kotlin.time/Instant? = ..., com.davils.kron.core/JobOutcome? = ...) // com.davils.kron.core/JobRecord.<init>|<init>(com.davils.kron.core.JobId;kotlin.String;kotlin.time.Instant?;kotlin.time.Instant?;com.davils.kron.core.JobOutcome?){}[0]
+
+    final val fingerprint // com.davils.kron.core/JobRecord.fingerprint|{}fingerprint[0]
+        final fun <get-fingerprint>(): kotlin/String // com.davils.kron.core/JobRecord.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+    final val id // com.davils.kron.core/JobRecord.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/JobRecord.id.<get-id>|<get-id>(){}[0]
+    final val lastFiredAt // com.davils.kron.core/JobRecord.lastFiredAt|{}lastFiredAt[0]
+        final fun <get-lastFiredAt>(): kotlin.time/Instant? // com.davils.kron.core/JobRecord.lastFiredAt.<get-lastFiredAt>|<get-lastFiredAt>(){}[0]
+    final val lastOutcome // com.davils.kron.core/JobRecord.lastOutcome|{}lastOutcome[0]
+        final fun <get-lastOutcome>(): com.davils.kron.core/JobOutcome? // com.davils.kron.core/JobRecord.lastOutcome.<get-lastOutcome>|<get-lastOutcome>(){}[0]
+    final val nextFireAt // com.davils.kron.core/JobRecord.nextFireAt|{}nextFireAt[0]
+        final fun <get-nextFireAt>(): kotlin.time/Instant? // com.davils.kron.core/JobRecord.nextFireAt.<get-nextFireAt>|<get-nextFireAt>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/JobRecord.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kron.core/JobRecord.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core/JobRecord.toString|toString(){}[0]
+}
+
+final class com.davils.kron.core/JobRun { // com.davils.kron.core/JobRun|null[0]
+    constructor <init>(com.davils.kron.core/JobId, kotlin.time/Instant, kotlin.time/Instant, kotlin.time/Duration, com.davils.kron.core/JobOutcome, kotlin/Throwable? = ...) // com.davils.kron.core/JobRun.<init>|<init>(com.davils.kron.core.JobId;kotlin.time.Instant;kotlin.time.Instant;kotlin.time.Duration;com.davils.kron.core.JobOutcome;kotlin.Throwable?){}[0]
+
+    final val duration // com.davils.kron.core/JobRun.duration|{}duration[0]
+        final fun <get-duration>(): kotlin.time/Duration // com.davils.kron.core/JobRun.duration.<get-duration>|<get-duration>(){}[0]
+    final val failure // com.davils.kron.core/JobRun.failure|{}failure[0]
+        final fun <get-failure>(): kotlin/Throwable? // com.davils.kron.core/JobRun.failure.<get-failure>|<get-failure>(){}[0]
+    final val id // com.davils.kron.core/JobRun.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/JobRun.id.<get-id>|<get-id>(){}[0]
+    final val outcome // com.davils.kron.core/JobRun.outcome|{}outcome[0]
+        final fun <get-outcome>(): com.davils.kron.core/JobOutcome // com.davils.kron.core/JobRun.outcome.<get-outcome>|<get-outcome>(){}[0]
+    final val scheduledAt // com.davils.kron.core/JobRun.scheduledAt|{}scheduledAt[0]
+        final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kron.core/JobRun.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
+    final val startedAt // com.davils.kron.core/JobRun.startedAt|{}startedAt[0]
+        final fun <get-startedAt>(): kotlin.time/Instant // com.davils.kron.core/JobRun.startedAt.<get-startedAt>|<get-startedAt>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/JobRun.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kron.core/JobRun.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core/JobRun.toString|toString(){}[0]
+}
+
+final class com.davils.kron.core/ScheduledJob { // com.davils.kron.core/ScheduledJob|null[0]
+    final val id // com.davils.kron.core/ScheduledJob.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/ScheduledJob.id.<get-id>|<get-id>(){}[0]
+    final val options // com.davils.kron.core/ScheduledJob.options|{}options[0]
+        final fun <get-options>(): com.davils.kron.core.job/JobOptions // com.davils.kron.core/ScheduledJob.options.<get-options>|<get-options>(){}[0]
+    final val runs // com.davils.kron.core/ScheduledJob.runs|{}runs[0]
+        final fun <get-runs>(): kotlinx.coroutines.flow/Flow<com.davils.kron.core/JobRun> // com.davils.kron.core/ScheduledJob.runs.<get-runs>|<get-runs>(){}[0]
+    final val state // com.davils.kron.core/ScheduledJob.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kron.core/JobState> // com.davils.kron.core/ScheduledJob.state.<get-state>|<get-state>(){}[0]
+    final val trigger // com.davils.kron.core/ScheduledJob.trigger|{}trigger[0]
+        final fun <get-trigger>(): com.davils.kron.core.trigger/Trigger // com.davils.kron.core/ScheduledJob.trigger.<get-trigger>|<get-trigger>(){}[0]
+
+    final fun pause() // com.davils.kron.core/ScheduledJob.pause|pause(){}[0]
+    final fun resume() // com.davils.kron.core/ScheduledJob.resume|resume(){}[0]
+    final fun runNow() // com.davils.kron.core/ScheduledJob.runNow|runNow(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core/ScheduledJob.toString|toString(){}[0]
+    final suspend fun cancel() // com.davils.kron.core/ScheduledJob.cancel|cancel(){}[0]
+}
+
+final class com.davils.kron.core/Scheduler : com.davils.kollect.core.health/HealthIndicator { // com.davils.kron.core/Scheduler|null[0]
+    final val configuration // com.davils.kron.core/Scheduler.configuration|{}configuration[0]
+        final fun <get-configuration>(): com.davils.kron.core/SchedulerConfiguration // com.davils.kron.core/Scheduler.configuration.<get-configuration>|<get-configuration>(){}[0]
+    final val events // com.davils.kron.core/Scheduler.events|{}events[0]
+        final fun <get-events>(): kotlinx.coroutines.flow/Flow<com.davils.kron.core/JobEvent> // com.davils.kron.core/Scheduler.events.<get-events>|<get-events>(){}[0]
+    final val failingJobs // com.davils.kron.core/Scheduler.failingJobs|{}failingJobs[0]
+        final fun <get-failingJobs>(): kotlin.collections/Map<com.davils.kron.core/JobId, kotlin/Int> // com.davils.kron.core/Scheduler.failingJobs.<get-failingJobs>|<get-failingJobs>(){}[0]
+    final val isStopped // com.davils.kron.core/Scheduler.isStopped|{}isStopped[0]
+        final fun <get-isStopped>(): kotlin/Boolean // com.davils.kron.core/Scheduler.isStopped.<get-isStopped>|<get-isStopped>(){}[0]
+    final val jobs // com.davils.kron.core/Scheduler.jobs|{}jobs[0]
+        final fun <get-jobs>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kron.core/ScheduledJob>> // com.davils.kron.core/Scheduler.jobs.<get-jobs>|<get-jobs>(){}[0]
+
+    final fun close() // com.davils.kron.core/Scheduler.close|close(){}[0]
+    final fun get(com.davils.kron.core/JobId): com.davils.kron.core/ScheduledJob? // com.davils.kron.core/Scheduler.get|get(com.davils.kron.core.JobId){}[0]
+    final fun stop() // com.davils.kron.core/Scheduler.stop|stop(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core/Scheduler.toString|toString(){}[0]
+    final suspend fun check(): com.davils.kollect.core.health/Health // com.davils.kron.core/Scheduler.check|check(){}[0]
+    final suspend fun drain() // com.davils.kron.core/Scheduler.drain|drain(){}[0]
+    final suspend fun schedule(com.davils.kron.core/JobId, com.davils.kron.core.trigger/Trigger, kotlin/Function1<com.davils.kron.core.job/JobBuilder, kotlin/Unit> = ..., kotlin.coroutines/SuspendFunction1<com.davils.kron.core/JobContext, kotlin/Unit>): com.davils.kron.core/ScheduleResult // com.davils.kron.core/Scheduler.schedule|schedule(com.davils.kron.core.JobId;com.davils.kron.core.trigger.Trigger;kotlin.Function1<com.davils.kron.core.job.JobBuilder,kotlin.Unit>;kotlin.coroutines.SuspendFunction1<com.davils.kron.core.JobContext,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kron.core/SchedulerBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kron.core/SchedulerConfiguration> { // com.davils.kron.core/SchedulerBuilder|null[0]
+    final var clock // com.davils.kron.core/SchedulerBuilder.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kron.core/SchedulerBuilder.clock.<get-clock>|<get-clock>(){}[0]
+        final fun <set-clock>(kotlin.time/Clock) // com.davils.kron.core/SchedulerBuilder.clock.<set-clock>|<set-clock>(kotlin.time.Clock){}[0]
+    final var entropy // com.davils.kron.core/SchedulerBuilder.entropy|{}entropy[0]
+        final fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kron.core/SchedulerBuilder.entropy.<get-entropy>|<get-entropy>(){}[0]
+        final fun <set-entropy>(com.davils.kore.core.random/Entropy) // com.davils.kron.core/SchedulerBuilder.entropy.<set-entropy>|<set-entropy>(com.davils.kore.core.random.Entropy){}[0]
+    final var eventCapacity // com.davils.kron.core/SchedulerBuilder.eventCapacity|{}eventCapacity[0]
+        final fun <get-eventCapacity>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.eventCapacity.<get-eventCapacity>|<get-eventCapacity>(){}[0]
+        final fun <set-eventCapacity>(kotlin/Int) // com.davils.kron.core/SchedulerBuilder.eventCapacity.<set-eventCapacity>|<set-eventCapacity>(kotlin.Int){}[0]
+    final var events // com.davils.kron.core/SchedulerBuilder.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kron.core/SchedulerBuilder.events.<get-events>|<get-events>(){}[0]
+        final fun <set-events>(com.davils.konfetti.core/EventBus?) // com.davils.kron.core/SchedulerBuilder.events.<set-events>|<set-events>(com.davils.konfetti.core.EventBus?){}[0]
+    final var failureThreshold // com.davils.kron.core/SchedulerBuilder.failureThreshold|{}failureThreshold[0]
+        final fun <get-failureThreshold>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.failureThreshold.<get-failureThreshold>|<get-failureThreshold>(){}[0]
+        final fun <set-failureThreshold>(kotlin/Int) // com.davils.kron.core/SchedulerBuilder.failureThreshold.<set-failureThreshold>|<set-failureThreshold>(kotlin.Int){}[0]
+    final var maxJobs // com.davils.kron.core/SchedulerBuilder.maxJobs|{}maxJobs[0]
+        final fun <get-maxJobs>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.maxJobs.<get-maxJobs>|<get-maxJobs>(){}[0]
+        final fun <set-maxJobs>(kotlin/Int) // com.davils.kron.core/SchedulerBuilder.maxJobs.<set-maxJobs>|<set-maxJobs>(kotlin.Int){}[0]
+    final var meters // com.davils.kron.core/SchedulerBuilder.meters|{}meters[0]
+        final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.kron.core/SchedulerBuilder.meters.<get-meters>|<get-meters>(){}[0]
+        final fun <set-meters>(com.davils.kollect.core/MeterRegistry?) // com.davils.kron.core/SchedulerBuilder.meters.<set-meters>|<set-meters>(com.davils.kollect.core.MeterRegistry?){}[0]
+    final var name // com.davils.kron.core/SchedulerBuilder.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kron.core/SchedulerBuilder.name.<get-name>|<get-name>(){}[0]
+        final fun <set-name>(kotlin/String) // com.davils.kron.core/SchedulerBuilder.name.<set-name>|<set-name>(kotlin.String){}[0]
+    final var parallelism // com.davils.kron.core/SchedulerBuilder.parallelism|{}parallelism[0]
+        final fun <get-parallelism>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.parallelism.<get-parallelism>|<get-parallelism>(){}[0]
+        final fun <set-parallelism>(kotlin/Int) // com.davils.kron.core/SchedulerBuilder.parallelism.<set-parallelism>|<set-parallelism>(kotlin.Int){}[0]
+    final var store // com.davils.kron.core/SchedulerBuilder.store|{}store[0]
+        final fun <get-store>(): com.davils.kron.core/JobStore // com.davils.kron.core/SchedulerBuilder.store.<get-store>|<get-store>(){}[0]
+        final fun <set-store>(com.davils.kron.core/JobStore) // com.davils.kron.core/SchedulerBuilder.store.<set-store>|<set-store>(com.davils.kron.core.JobStore){}[0]
+    final var timeSource // com.davils.kron.core/SchedulerBuilder.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kron.core/SchedulerBuilder.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+        final fun <set-timeSource>(kotlin.time/TimeSource.WithComparableMarks) // com.davils.kron.core/SchedulerBuilder.timeSource.<set-timeSource>|<set-timeSource>(kotlin.time.TimeSource.WithComparableMarks){}[0]
+    final var tracer // com.davils.kron.core/SchedulerBuilder.tracer|{}tracer[0]
+        final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kron.core/SchedulerBuilder.tracer.<get-tracer>|<get-tracer>(){}[0]
+        final fun <set-tracer>(com.davils.kollect.core.trace/Tracer) // com.davils.kron.core/SchedulerBuilder.tracer.<set-tracer>|<set-tracer>(com.davils.kollect.core.trace.Tracer){}[0]
+    final var zone // com.davils.kron.core/SchedulerBuilder.zone|{}zone[0]
+        final fun <get-zone>(): kotlinx.datetime/TimeZone // com.davils.kron.core/SchedulerBuilder.zone.<get-zone>|<get-zone>(){}[0]
+        final fun <set-zone>(kotlinx.datetime/TimeZone) // com.davils.kron.core/SchedulerBuilder.zone.<set-zone>|<set-zone>(kotlinx.datetime.TimeZone){}[0]
+
+    final object Companion { // com.davils.kron.core/SchedulerBuilder.Companion|null[0]
+        final const val DEFAULT_EVENT_CAPACITY // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_EVENT_CAPACITY|{}DEFAULT_EVENT_CAPACITY[0]
+            final fun <get-DEFAULT_EVENT_CAPACITY>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_EVENT_CAPACITY.<get-DEFAULT_EVENT_CAPACITY>|<get-DEFAULT_EVENT_CAPACITY>(){}[0]
+        final const val DEFAULT_FAILURE_THRESHOLD // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_FAILURE_THRESHOLD|{}DEFAULT_FAILURE_THRESHOLD[0]
+            final fun <get-DEFAULT_FAILURE_THRESHOLD>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_FAILURE_THRESHOLD.<get-DEFAULT_FAILURE_THRESHOLD>|<get-DEFAULT_FAILURE_THRESHOLD>(){}[0]
+        final const val DEFAULT_NAME // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_NAME|{}DEFAULT_NAME[0]
+            final fun <get-DEFAULT_NAME>(): kotlin/String // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_NAME.<get-DEFAULT_NAME>|<get-DEFAULT_NAME>(){}[0]
+        final const val DEFAULT_PARALLELISM // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_PARALLELISM|{}DEFAULT_PARALLELISM[0]
+            final fun <get-DEFAULT_PARALLELISM>(): kotlin/Int // com.davils.kron.core/SchedulerBuilder.Companion.DEFAULT_PARALLELISM.<get-DEFAULT_PARALLELISM>|<get-DEFAULT_PARALLELISM>(){}[0]
+    }
+}
+
+final class com.davils.kron.core/SchedulerConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kron.core/SchedulerConfiguration|null[0]
+    final val clock // com.davils.kron.core/SchedulerConfiguration.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kron.core/SchedulerConfiguration.clock.<get-clock>|<get-clock>(){}[0]
+    final val entropy // com.davils.kron.core/SchedulerConfiguration.entropy|{}entropy[0]
+        final fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kron.core/SchedulerConfiguration.entropy.<get-entropy>|<get-entropy>(){}[0]
+    final val eventCapacity // com.davils.kron.core/SchedulerConfiguration.eventCapacity|{}eventCapacity[0]
+        final fun <get-eventCapacity>(): kotlin/Int // com.davils.kron.core/SchedulerConfiguration.eventCapacity.<get-eventCapacity>|<get-eventCapacity>(){}[0]
+    final val events // com.davils.kron.core/SchedulerConfiguration.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kron.core/SchedulerConfiguration.events.<get-events>|<get-events>(){}[0]
+    final val failureThreshold // com.davils.kron.core/SchedulerConfiguration.failureThreshold|{}failureThreshold[0]
+        final fun <get-failureThreshold>(): kotlin/Int // com.davils.kron.core/SchedulerConfiguration.failureThreshold.<get-failureThreshold>|<get-failureThreshold>(){}[0]
+    final val maxJobs // com.davils.kron.core/SchedulerConfiguration.maxJobs|{}maxJobs[0]
+        final fun <get-maxJobs>(): kotlin/Int // com.davils.kron.core/SchedulerConfiguration.maxJobs.<get-maxJobs>|<get-maxJobs>(){}[0]
+    final val meters // com.davils.kron.core/SchedulerConfiguration.meters|{}meters[0]
+        final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.kron.core/SchedulerConfiguration.meters.<get-meters>|<get-meters>(){}[0]
+    final val name // com.davils.kron.core/SchedulerConfiguration.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kron.core/SchedulerConfiguration.name.<get-name>|<get-name>(){}[0]
+    final val parallelism // com.davils.kron.core/SchedulerConfiguration.parallelism|{}parallelism[0]
+        final fun <get-parallelism>(): kotlin/Int // com.davils.kron.core/SchedulerConfiguration.parallelism.<get-parallelism>|<get-parallelism>(){}[0]
+    final val scope // com.davils.kron.core/SchedulerConfiguration.scope|{}scope[0]
+        final fun <get-scope>(): kotlinx.coroutines/CoroutineScope // com.davils.kron.core/SchedulerConfiguration.scope.<get-scope>|<get-scope>(){}[0]
+    final val store // com.davils.kron.core/SchedulerConfiguration.store|{}store[0]
+        final fun <get-store>(): com.davils.kron.core/JobStore // com.davils.kron.core/SchedulerConfiguration.store.<get-store>|<get-store>(){}[0]
+    final val timeSource // com.davils.kron.core/SchedulerConfiguration.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kron.core/SchedulerConfiguration.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+    final val tracer // com.davils.kron.core/SchedulerConfiguration.tracer|{}tracer[0]
+        final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kron.core/SchedulerConfiguration.tracer.<get-tracer>|<get-tracer>(){}[0]
+    final val zone // com.davils.kron.core/SchedulerConfiguration.zone|{}zone[0]
+        final fun <get-zone>(): kotlinx.datetime/TimeZone // com.davils.kron.core/SchedulerConfiguration.zone.<get-zone>|<get-zone>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kron.core/SchedulerConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core/SchedulerConfiguration.toString|toString(){}[0]
+}
+
+final value class com.davils.kron.core/JobId { // com.davils.kron.core/JobId|null[0]
+    constructor <init>(kotlin/String) // com.davils.kron.core/JobId.<init>|<init>(kotlin.String){}[0]
+
+    final val value // com.davils.kron.core/JobId.value|{}value[0]
+        final fun <get-value>(): kotlin/String // com.davils.kron.core/JobId.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/JobId.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kron.core/JobId.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kron.core/JobId.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kron.core/JobId.Companion|null[0]
+        final fun isValid(kotlin/String): kotlin/Boolean // com.davils.kron.core/JobId.Companion.isValid|isValid(kotlin.String){}[0]
+        final fun parseOrNull(kotlin/String): com.davils.kron.core/JobId? // com.davils.kron.core/JobId.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+    }
+}
+
+sealed class com.davils.kron.core/JobEvent : com.davils.konfetti.core/Event { // com.davils.kron.core/JobEvent|null[0]
+    final val id // com.davils.kron.core/JobEvent.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/JobEvent.id.<get-id>|<get-id>(){}[0]
+
+    final class Cancelled : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Cancelled|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Cancelled.toString|toString(){}[0]
+    }
+
+    final class Completed : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Completed|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Completed.toString|toString(){}[0]
+    }
+
+    final class Finished : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Finished|null[0]
+        final val run // com.davils.kron.core/JobEvent.Finished.run|{}run[0]
+            final fun <get-run>(): com.davils.kron.core/JobRun // com.davils.kron.core/JobEvent.Finished.run.<get-run>|<get-run>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Finished.toString|toString(){}[0]
+    }
+
+    final class Misfired : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Misfired|null[0]
+        final val policy // com.davils.kron.core/JobEvent.Misfired.policy|{}policy[0]
+            final fun <get-policy>(): com.davils.kron.core.job/Misfire // com.davils.kron.core/JobEvent.Misfired.policy.<get-policy>|<get-policy>(){}[0]
+        final val scheduledAt // com.davils.kron.core/JobEvent.Misfired.scheduledAt|{}scheduledAt[0]
+            final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kron.core/JobEvent.Misfired.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Misfired.toString|toString(){}[0]
+    }
+
+    final class Scheduled : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Scheduled|null[0]
+        final val next // com.davils.kron.core/JobEvent.Scheduled.next|{}next[0]
+            final fun <get-next>(): kotlin.time/Instant // com.davils.kron.core/JobEvent.Scheduled.next.<get-next>|<get-next>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Scheduled.toString|toString(){}[0]
+    }
+
+    final class Skipped : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Skipped|null[0]
+        final val scheduledAt // com.davils.kron.core/JobEvent.Skipped.scheduledAt|{}scheduledAt[0]
+            final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kron.core/JobEvent.Skipped.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Skipped.toString|toString(){}[0]
+    }
+
+    final class Started : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Started|null[0]
+        final val scheduledAt // com.davils.kron.core/JobEvent.Started.scheduledAt|{}scheduledAt[0]
+            final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kron.core/JobEvent.Started.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Started.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kron.core/JobEvent.Companion|null[0]
+        final val TOPIC // com.davils.kron.core/JobEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kron.core/JobEvent> // com.davils.kron.core/JobEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final object com.davils.kron.core/SchedulerLimits { // com.davils.kron.core/SchedulerLimits|null[0]
+    final const val DEFAULT_MAX_JOBS // com.davils.kron.core/SchedulerLimits.DEFAULT_MAX_JOBS|{}DEFAULT_MAX_JOBS[0]
+        final fun <get-DEFAULT_MAX_JOBS>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.DEFAULT_MAX_JOBS.<get-DEFAULT_MAX_JOBS>|<get-DEFAULT_MAX_JOBS>(){}[0]
+    final const val MAX_CRON_ITEMS // com.davils.kron.core/SchedulerLimits.MAX_CRON_ITEMS|{}MAX_CRON_ITEMS[0]
+        final fun <get-MAX_CRON_ITEMS>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.MAX_CRON_ITEMS.<get-MAX_CRON_ITEMS>|<get-MAX_CRON_ITEMS>(){}[0]
+    final const val MAX_CRON_LENGTH // com.davils.kron.core/SchedulerLimits.MAX_CRON_LENGTH|{}MAX_CRON_LENGTH[0]
+        final fun <get-MAX_CRON_LENGTH>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.MAX_CRON_LENGTH.<get-MAX_CRON_LENGTH>|<get-MAX_CRON_LENGTH>(){}[0]
+    final const val MAX_CRON_SEARCH_YEARS // com.davils.kron.core/SchedulerLimits.MAX_CRON_SEARCH_YEARS|{}MAX_CRON_SEARCH_YEARS[0]
+        final fun <get-MAX_CRON_SEARCH_YEARS>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.MAX_CRON_SEARCH_YEARS.<get-MAX_CRON_SEARCH_YEARS>|<get-MAX_CRON_SEARCH_YEARS>(){}[0]
+    final const val MAX_FINGERPRINT_LENGTH // com.davils.kron.core/SchedulerLimits.MAX_FINGERPRINT_LENGTH|{}MAX_FINGERPRINT_LENGTH[0]
+        final fun <get-MAX_FINGERPRINT_LENGTH>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.MAX_FINGERPRINT_LENGTH.<get-MAX_FINGERPRINT_LENGTH>|<get-MAX_FINGERPRINT_LENGTH>(){}[0]
+    final const val MAX_JOB_ID_LENGTH // com.davils.kron.core/SchedulerLimits.MAX_JOB_ID_LENGTH|{}MAX_JOB_ID_LENGTH[0]
+        final fun <get-MAX_JOB_ID_LENGTH>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.MAX_JOB_ID_LENGTH.<get-MAX_JOB_ID_LENGTH>|<get-MAX_JOB_ID_LENGTH>(){}[0]
+}
+
+final fun com.davils.kron.core.trigger/cron(com.davils.kron.core.cron/CronExpression, kotlinx.datetime/TimeZone? = ...): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/cron|cron(com.davils.kron.core.cron.CronExpression;kotlinx.datetime.TimeZone?){}[0]
+final fun com.davils.kron.core.trigger/every(kotlin.time/Duration, kotlin.time/Duration = ..., com.davils.kron.core.trigger/EveryMode = ...): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/every|every(kotlin.time.Duration;kotlin.time.Duration;com.davils.kron.core.trigger.EveryMode){}[0]
+final fun com.davils.kron.core.trigger/once(kotlin.time/Duration): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/once|once(kotlin.time.Duration){}[0]
+final fun com.davils.kron.core.trigger/once(kotlin.time/Instant): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/once|once(kotlin.time.Instant){}[0]
+final fun com.davils.kron.core/scheduler(kotlinx.coroutines/CoroutineScope, kotlin/Function1<com.davils.kron.core/SchedulerBuilder, kotlin/Unit> = ...): com.davils.kron.core/Scheduler // com.davils.kron.core/scheduler|scheduler(kotlinx.coroutines.CoroutineScope;kotlin.Function1<com.davils.kron.core.SchedulerBuilder,kotlin.Unit>){}[0]
