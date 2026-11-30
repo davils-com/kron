@@ -15,25 +15,26 @@
             }
         },
         {
-            "id": "document:quartz-cron-expressions",
-            "reviewedOn": "2026-11-30",
-            "note": "The seconds field and the special characters L, W, LW, dL and d#n of the day fields as kron reads them.",
-            "snapshot": {
-                "title": "document:quartz-cron-expressions",
-                "withdrawn": false,
-                "replacedBy": [],
-                "updatedBy": [],
-                "errata": {},
-                "fingerprint": "sha256:6af51bf588cae0380c2267c9410ea7188fe36c5140c7170e01a8c9e88518fff9"
-            }
-        },
-        {
             "id": "github:eggert/tz",
             "reviewedOn": "2026-11-30",
             "note": "The time zone database behind kotlinx-datetime that cron expressions resolve their local times in.",
             "snapshot": {
                 "title": "eggert/tz",
                 "revision": "2026f",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "github:quartz-scheduler/quartz",
+            "reviewedOn": "2026-11-30",
+            "note": "The cron expressions of Quartz as kron reads them: the seconds field and the special characters L, W, LW, dL and d#n of the day fields.",
+            "snapshot": {
+                "title": "quartz-scheduler/quartz",
+                "revision": "v2.5.2",
+                "published": "2025-12-01",
                 "withdrawn": false,
                 "replacedBy": [],
                 "updatedBy": [],

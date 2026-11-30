@@ -34,9 +34,10 @@ kreate {
                 note = "The five fields of a cron expression, their ranges, lists, ranges, steps and the rule that a restricted day of month and day of week match either."
                 url = "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/crontab.html"
             }
-            document("Quartz cron expressions") {
-                note = "The seconds field and the special characters L, W, LW and # of the day fields."
-                url = "https://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html"
+            github("quartz-scheduler/quartz") {
+                note = "The cron expressions of Quartz: the seconds field and the special characters L, W, LW and # " +
+                    "of the day fields."
+                tags = """^v\d+\.\d+\.\d+$"""
             }
             iso("8601") {
                 note = "Date and time: the weekdays from Monday to Sunday and the instants of the records."
