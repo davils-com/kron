@@ -1,0 +1,4 @@
+public final class com/davils/kron/kheck/SchedulerLoggingKt {
+	public static final fun logTo (Lcom/davils/kron/core/Scheduler;Lcom/davils/kheck/api/Logger;Lkotlinx/coroutines/CoroutineScope;)Lkotlinx/coroutines/Job;
+}
+

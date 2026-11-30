@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kron-kheck>
+final fun (com.davils.kron.core/Scheduler).com.davils.kron.kheck/logTo(com.davils.kheck.api/Logger, kotlinx.coroutines/CoroutineScope): kotlinx.coroutines/Job // com.davils.kron.kheck/logTo|logTo@com.davils.kron.core.Scheduler(com.davils.kheck.api.Logger;kotlinx.coroutines.CoroutineScope){}[0]
