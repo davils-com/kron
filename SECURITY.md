@@ -17,7 +17,7 @@ Report it privately through GitHub's
 [private vulnerability reporting](https://github.com/davils-com/kron/security/advisories/new),
 or by email to development@davils.com.
 
-Please include the affected kron version, module and target (JVM or Wasm), a description of
+Please include the affected kron version, module and target (JVM, Wasm or Kotlin/Native), a description of
 the impact, the steps to reproduce it, ideally as a Kotlin test, and any mitigation you are aware of. We acknowledge a
 report within three working days and agree on a disclosure date with you.
 

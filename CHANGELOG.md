@@ -5,6 +5,58 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0
+
+kron runs on Kotlin/Native: every module gains the targets `linuxX64`, `macosArm64` and `mingwX64` beside `jvm` and
+`wasmJs`, and `kron-knot` and `kron-kheck` are folded into `kron-core`, which logs to `kore-kheck` instead of
+`kheck-api`. Built with Kotlin 2.5.0, Kreate 5.12.0 and Gradle 9.9.4 on Kore 3.4.1, kollect 3.0.0, konfetti 2.1.1,
+kontinuity 3.0.0, kaml 1.2.1, Knot 4.0.0 and kotlinx-datetime 0.9.0.
+
+### Added
+
+- **Kotlin/Native.** `kron-core`, `kron-kaml` and `kron-testing` are published for `linuxX64`, `macosArm64` and
+  `mingwX64` with the same API and behaviour as on the JVM and on Wasm. A scheduler runs on
+  real threads there; its counters are atomics of `kotlin.concurrent.atomics` and its state stays behind the guards of
+  Kore. The tests of `commonUnitTest` run on the native target of the host, and the native tests of the other hosts
+  are compiled on every machine.
+
+### Removed
+
+- **Breaking: `kron-knot` and `kron-kheck` are gone; `kron-core` holds them.** The knot shutdown tasks
+  (`ShutdownPlanBuilder.scheduler`, `Shutdown.adopt`), the report of failed runs (`Scheduler.reportFailures`) and the
+  scheduler log (`Scheduler.logTo`) live in the package `com.davils.kron.core` with unchanged behaviour, and
+  `kron-core` brings `knot-shutdown`, `knot-failure` and `kore-kheck` as API dependencies. The bill of materials no
+  longer names the two modules; their 1.0.0 artifacts stay on `https://repo.davils.com`.
+
+### Changed
+
+- **Breaking: the scheduler log writes to the logger of `kore-kheck`.** kheck 3.0.0 removed `kheck-api` in favour of
+  `com.davils:kore-kheck` of Kore, so `Scheduler.logTo` takes a `com.davils.kore.kheck.Logger` and `kron-core` brings
+  `kore-kheck` as an API dependency instead of `kheck-api`. The records, their levels, messages and fields are those
+  of 1.0.0. Any logger of kheck 3.0.0 or later implements this API.
+- **Breaking: kron builds on the current majors of the Davils libraries,** whose types appear in its API: Kore 3.4.1,
+  kollect 3.0.0, konfetti 2.1.1, kontinuity 3.0.0 and Knot 4.0.0. An application that uses kron together with them
+  moves to these versions as well.
+- **Events go to a konfetti topic through `isolated` of Kore,** which replaced `contained` in Kore 3.0.0: a topic that
+  throws a `CancellationException` of its own counts as a rejected event instead of cancelling the scheduler.
+- **The zone of the system is read through `TimeZoneContext.System` of kotlinx-datetime 0.9.0,** and a local time of a
+  cron expression in a gap or an overlap of its zone resolves through `TransitionHandler.USE_OFFSET_BEFORE`, the
+  behaviour of 1.0.0 named explicitly.
+- **kron is compiled with Kotlin 2.5.0** at language version 2.5 and API version 2.4, so it needs Kotlin 2.5 or newer
+  to compile against. The Wasm tests run on Node.js 24.22.1, the default of Kotlin 2.5.0.
+- **The pipeline runs kotlin-workflow 2.2.0** and checks `develop`, `main` and every tag on Linux, Windows and macOS;
+  a macOS host builds and publishes the klibs of every target.
+
+### Migration
+
+| 1.0.0 | 2.0.0 |
+|---|---|
+| `com.davils:kron-knot`, `com.davils:kron-kheck` | `com.davils:kron-core`, which brings knot-shutdown, knot-failure and kore-kheck along |
+| `import com.davils.kron.knot.scheduler`, `adopt`, `reportFailures` | `import com.davils.kron.core.scheduler`, `adopt`, `reportFailures` |
+| `import com.davils.kron.kheck.logTo` | `import com.davils.kron.core.logTo` |
+| `import com.davils.kheck.api.Logger` | `import com.davils.kore.kheck.Logger` |
+| `TimeZone.of(id)` for `SchedulerBuilder.zone` | `TimeZoneContext.System.get(id)` of kotlinx-datetime 0.9.0 |
+
 ## 1.0.0 - 2026-11-30
 
 The first version of kron: the scheduler of Davils as an open source library under the Apache License 2.0, for Kotlin

@@ -2,23 +2,22 @@
 
 kron is the scheduler of Davils: one-time, delayed, interval and cron jobs with overlap and misfire policies,
 timeouts, jitter and resilience stages, whose state survives a restart behind a store of the application, for Kotlin
-on the JVM and on WebAssembly (`wasmJs`). It reports through meters, spans and health in
-[kollect](https://github.com/davils-com/kollect) and events on [konfetti](https://github.com/davils-com/konfetti)
-topics, wraps runs in the stages of [kontinuity](https://github.com/davils-com/kontinuity), is built on
-[Kore](https://github.com/davils-com/kore) and is published under the [Apache License 2.0](LICENSE). kron starts no
-thread and touches no file: its jobs run in the coroutine scope it is given, and a store of the application decides
-where records live.
+on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native (`linuxX64`, `macosArm64`, `mingwX64`). It reports
+through meters, spans and health in [kollect](https://github.com/davils-com/kollect) and events on
+[konfetti](https://github.com/davils-com/konfetti) topics, wraps runs in the stages of
+[kontinuity](https://github.com/davils-com/kontinuity), is built on [Kore](https://github.com/davils-com/kore) and is
+published under the [Apache License 2.0](LICENSE). kron starts no thread and touches no file: its jobs run in the
+coroutine scope it is given, and a store of the application decides where records live.
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `kron-core` | `com.davils:kron-core` | The scheduler, jobs, triggers, cron expressions, events, meters, spans, health and the `JobStore` SPI |
+| `kron-core` | `com.davils:kron-core` | The scheduler, jobs, triggers, cron expressions, events, meters, spans, health, the `JobStore` SPI, records of a [kore-kheck](https://github.com/davils-com/kore) logger and the [knot](https://github.com/davils-com/knot) shutdown and failure handler |
 | `kron-kaml` | `com.davils:kron-kaml` | Job records as YAML through [kaml](https://github.com/davils-com/kaml), over a `RecordStorage` of the application |
-| `kron-knot` | `com.davils:kron-knot` | The scheduler as tasks of a [knot](https://github.com/davils-com/knot) shutdown and failed runs reported to the failure handler of knot |
-| `kron-kheck` | `com.davils:kron-kheck` | The events of a scheduler written as records of a [kheck](https://github.com/davils-com/kheck) logger |
 | `kron-testing` | `com.davils:kron-testing` | Test support: `VirtualClock` and `MemoryJobStore` |
 | `kron-bom` | `com.davils:kron-bom` | One version for every module |
 
-kron requires Kotlin 2.4 or newer and, on the JVM, JDK 25. On Wasm it is tested under Node.js.
+kron requires Kotlin 2.5 or newer and, on the JVM, JDK 25. On Wasm it is tested under Node.js, on Kotlin/Native on
+the host of each target.
 
 ## Installation
 
@@ -40,11 +39,9 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kron-bom:1.0.0"))
+    implementation(platform("com.davils:kron-bom:2.0.0"))
     implementation("com.davils:kron-core")
     implementation("com.davils:kron-kaml")
-    implementation("com.davils:kron-knot")
-    implementation("com.davils:kron-kheck")
     testImplementation("com.davils:kron-testing")
 }
 ```
@@ -53,7 +50,7 @@ dependencies {
 
 ```kotlin
 val scheduler = scheduler(applicationScope) {
-    zone = TimeZone.of("Europe/Berlin")
+    zone = TimeZoneContext.System.get("Europe/Berlin")
     parallelism = 8
     meters = registry
     events = bus
@@ -130,7 +127,10 @@ scheduler is a kollect `HealthIndicator`, degraded with `ThresholdCrossed` while
 a row. `Scheduler.events` and the konfetti topic `kron.jobs` carry `Scheduled`, `Started`, `Finished`, `Skipped`,
 `Misfired`, `Completed` and `Cancelled`.
 
-## Bindings
+## Shutdown, failures and logging
+
+`kron-core` stops, drains and closes a scheduler as tasks of a knot shutdown, reports failed runs to the failure
+handler of knot and writes the events of a scheduler as records of a kore-kheck logger:
 
 ```kotlin
 val shutdown = shutdown(applicationScope) {
@@ -142,8 +142,9 @@ scheduler.logTo(logger, applicationScope)
 
 ## Targets
 
-Everything works on both targets. Time zones other than UTC need the time zone database of kotlinx-datetime, which a
-Wasm application brings itself.
+Everything works on every target: the JVM, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`. Time zones other than
+UTC need the time zone database of kotlinx-datetime, which a Wasm application brings itself; on the JVM and on
+Kotlin/Native the database of the system serves them.
 
 ## Building
 
