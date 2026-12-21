@@ -57,6 +57,14 @@ policy:
   tag:
     os: [ubuntu-latest, windows-latest, macos-latest]
 
+# The native tests link kheck-testing, whose kheck-core binds libcrypto of OpenSSL 3 dynamically through
+# krypt-primitive.
+tools:
+  packages:
+    apt: [libssl-dev]
+    brew: [openssl@3]
+    msys2: [mingw-w64-x86_64-openssl]
+
 security:
   gradle:
     tasks:
