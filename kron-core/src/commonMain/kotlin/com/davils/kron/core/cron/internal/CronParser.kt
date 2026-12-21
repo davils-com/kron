@@ -52,7 +52,7 @@ internal object CronParser {
 
     private fun parsed(text: String, trimmed: String, fields: List<Pair<CronField, String>>): CronParsing {
         val values = mutableMapOf<CronField, CronFieldValues>()
-        fields.forEach { (field, part) ->
+        fields.forEach { [field, part] ->
             when (val parsing = CronFields.parse(field, part)) {
                 is CronFieldParsing.Failed -> return CronParsing.Invalid(text, parsing.reason)
                 is CronFieldParsing.Parsed -> values[field] = parsing.values

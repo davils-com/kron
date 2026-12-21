@@ -59,7 +59,7 @@ internal class CronSchedule(
     }
 
     private fun advanced(time: LocalDateTime): LocalDateTime {
-        val found = advances.firstOrNull { (isOff, _) -> isOff(time) } ?: return CronTime.nextSecond(time)
+        val found = advances.firstOrNull { [isOff, _] -> isOff(time) } ?: return CronTime.nextSecond(time)
         return found.second(time)
     }
 

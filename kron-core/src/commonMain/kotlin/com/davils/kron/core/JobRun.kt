@@ -59,7 +59,7 @@ public class JobRun(
      * @return the hash code.
      * @since 1.0.0
      */
-    override fun hashCode(): Int = HASH_FACTOR * fields.hashCode() + (failure?.hashCode() ?: 0)
+    override fun hashCode(): Int = HASH_FACTOR * fields.hashCode() + failure.hashCode()
 
     /**
      * Returns the run, with the type of the failure only.
