@@ -23,6 +23,7 @@ import com.davils.kontinuity.testing.CountingStage
 import com.davils.kore.core.random.Entropy
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kron.core.fixture.Counter
+import com.davils.kron.core.fixture.GatedStore
 import com.davils.kron.core.fixture.JOB_ID
 import com.davils.kron.core.fixture.SCHEDULER
 import com.davils.kron.core.fixture.START
@@ -309,6 +310,23 @@ class SchedulerTest : FunSpec({
 
                 job.state.value shouldBe JobState.Cancelled
                 scheduler[JOB_ID] shouldBe null
+                store.records shouldBe emptyMap()
+            }
+        }
+
+        test("never writes the record of a cancelled job back") {
+            runTest {
+                val store = GatedStore()
+                val scheduler = schedulerOf { this.store = store }
+                val job = scheduler.scheduled(every(1.hours)) { }
+                settled()
+
+                val cancelling = launch { job.cancel() }
+                settled()
+                store.gate.complete(Unit)
+                settled()
+                cancelling.join()
+
                 store.records shouldBe emptyMap()
             }
         }

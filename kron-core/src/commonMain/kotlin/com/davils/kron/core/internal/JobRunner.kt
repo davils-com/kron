@@ -72,6 +72,8 @@ internal class JobRunner(
     private val finished = AtomicBoolean(false)
     private val active = AtomicInt(0)
     private val queue = Mutex()
+    private val storage = Mutex()
+    private val forgotten = AtomicBoolean(false)
     private val lastRun = AtomicReference<JobRun?>(null)
     private val lock: Guard = guard()
     private var record: JobRecord = plan.record ?: JobRecord(plan.id, plan.trigger.fingerprint)
@@ -127,7 +129,10 @@ internal class JobRunner(
         show(JobState.Cancelled)
         telemetry.cancelled(id, isCounted = isWaiting)
         onCancelled()
-        if (options.isPersistent) configuration.store.remove(id)
+        storage.withLock {
+            forgotten.store(true)
+            if (options.isPersistent) configuration.store.remove(id)
+        }
     }
 
     private suspend fun looped(first: Instant) {
@@ -257,12 +262,15 @@ internal class JobRunner(
 
     private suspend fun persisted(change: (JobRecord) -> JobRecord) {
         if (!options.isPersistent) return
-        val changed = lock.locked {
-            val updated = change(record)
-            record = updated
-            updated
+        storage.withLock {
+            if (forgotten.load()) return@withLock
+            val changed = lock.locked {
+                val updated = change(record)
+                record = updated
+                updated
+            }
+            configuration.store.save(changed)
         }
-        configuration.store.save(changed)
     }
 
     private fun waitingState(due: Instant): JobState {
