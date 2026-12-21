@@ -27,36 +27,33 @@ check:
       - ":kron-core:clean"
       - ":kron-testing:clean"
       - ":kron-kaml:clean"
-      - ":kron-knot:clean"
-      - ":kron-kheck:clean"
     tasks:
       - ":kron-core:jvmJar"
       - ":kron-testing:jvmJar"
       - ":kron-kaml:jvmJar"
-      - ":kron-knot:jvmJar"
-      - ":kron-kheck:jvmJar"
     artifacts:
       - "kron-core/build/libs/*.jar"
       - "kron-testing/build/libs/*.jar"
       - "kron-kaml/build/libs/*.jar"
-      - "kron-knot/build/libs/*.jar"
-      - "kron-kheck/build/libs/*.jar"
 
 policy:
-  # Timers and scheduling differ on Windows, so develop, main and a tag run there too.
+  # Timers and scheduling differ on Windows, and the native scheduler runs on real threads, so develop, main and a tag
+  # run there too, and on macOS, the only host whose tests reach the macosArm64 target. On develop and main
+  # kotlin-workflow makes macOS an optional runner, which runs only the tests of its own platform and holds nothing up;
+  # a tag needs it.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
 
 security:
   gradle:
@@ -65,14 +62,14 @@ security:
   dependency-submission:
     enabled: false
 
+# A macOS host builds the klibs of every target.
 publish:
+  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":kron-core:publishAllPublicationsToDavilsRepository"
     - ":kron-testing:publishAllPublicationsToDavilsRepository"
     - ":kron-kaml:publishAllPublicationsToDavilsRepository"
-    - ":kron-knot:publishAllPublicationsToDavilsRepository"
-    - ":kron-kheck:publishAllPublicationsToDavilsRepository"
     - ":kron-bom:publishAllPublicationsToDavilsRepository"
 
 snapshot:
@@ -90,6 +87,15 @@ release:
       - path: com/davils/kron-core-wasm-js
         artifact: kron-core-wasm-js
         task: ":kron-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-core-linuxx64
+        artifact: kron-core-linuxx64
+        task: ":kron-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kron-core-macosarm64
+        artifact: kron-core-macosarm64
+        task: ":kron-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kron-core-mingwx64
+        artifact: kron-core-mingwx64
+        task: ":kron-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kron-core
         artifact: kron-core
         task: ":kron-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -99,6 +105,15 @@ release:
       - path: com/davils/kron-testing-wasm-js
         artifact: kron-testing-wasm-js
         task: ":kron-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-testing-linuxx64
+        artifact: kron-testing-linuxx64
+        task: ":kron-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kron-testing-macosarm64
+        artifact: kron-testing-macosarm64
+        task: ":kron-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kron-testing-mingwx64
+        artifact: kron-testing-mingwx64
+        task: ":kron-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kron-testing
         artifact: kron-testing
         task: ":kron-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -108,27 +123,18 @@ release:
       - path: com/davils/kron-kaml-wasm-js
         artifact: kron-kaml-wasm-js
         task: ":kron-kaml:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kron-kaml-linuxx64
+        artifact: kron-kaml-linuxx64
+        task: ":kron-kaml:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kron-kaml-macosarm64
+        artifact: kron-kaml-macosarm64
+        task: ":kron-kaml:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kron-kaml-mingwx64
+        artifact: kron-kaml-mingwx64
+        task: ":kron-kaml:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kron-kaml
         artifact: kron-kaml
         task: ":kron-kaml:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kron-knot-jvm
-        artifact: kron-knot-jvm
-        task: ":kron-knot:publishJvmPublicationToDavilsRepository"
-      - path: com/davils/kron-knot-wasm-js
-        artifact: kron-knot-wasm-js
-        task: ":kron-knot:publishWasmJsPublicationToDavilsRepository"
-      - path: com/davils/kron-knot
-        artifact: kron-knot
-        task: ":kron-knot:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kron-kheck-jvm
-        artifact: kron-kheck-jvm
-        task: ":kron-kheck:publishJvmPublicationToDavilsRepository"
-      - path: com/davils/kron-kheck-wasm-js
-        artifact: kron-kheck-wasm-js
-        task: ":kron-kheck:publishWasmJsPublicationToDavilsRepository"
-      - path: com/davils/kron-kheck
-        artifact: kron-kheck
-        task: ":kron-kheck:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kron-bom
         artifact: kron-bom
         task: ":kron-bom:publishMavenPublicationToDavilsRepository"
@@ -140,10 +146,6 @@ release:
       - "kron-testing/build/libs/*.klib"
       - "kron-kaml/build/libs/*.jar"
       - "kron-kaml/build/libs/*.klib"
-      - "kron-knot/build/libs/*.jar"
-      - "kron-knot/build/libs/*.klib"
-      - "kron-kheck/build/libs/*.jar"
-      - "kron-kheck/build/libs/*.klib"
   github-release:
     enabled: false
 
