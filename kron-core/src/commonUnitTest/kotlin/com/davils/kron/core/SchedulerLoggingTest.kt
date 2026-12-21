@@ -14,16 +14,11 @@
  * limitations under the License.
  */
 
-package com.davils.kron.kheck
+package com.davils.kron.core
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.record.LogValue
 import com.davils.kheck.testing.RecordingLogger
-import com.davils.kron.core.JobId
-import com.davils.kron.core.JobRecord
-import com.davils.kron.core.ScheduleResult
-import com.davils.kron.core.Scheduler
-import com.davils.kron.core.scheduler
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.record.LogValue
 import com.davils.kron.core.trigger.every
 import com.davils.kron.core.trigger.once
 import com.davils.kron.testing.MemoryJobStore

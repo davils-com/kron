@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [wasmJs]
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -532,6 +532,10 @@ final object com.davils.kron.core/SchedulerLimits { // com.davils.kron.core/Sche
         final fun <get-MAX_JOB_ID_LENGTH>(): kotlin/Int // com.davils.kron.core/SchedulerLimits.MAX_JOB_ID_LENGTH.<get-MAX_JOB_ID_LENGTH>|<get-MAX_JOB_ID_LENGTH>(){}[0]
 }
 
+final fun (com.davils.knot.shutdown/Shutdown).com.davils.kron.core/adopt(com.davils.kron.core/Scheduler, kotlin.time/Duration = ..., kotlin/String = ...): com.davils.knot.shutdown/ShutdownRegistration // com.davils.kron.core/adopt|adopt@com.davils.knot.shutdown.Shutdown(com.davils.kron.core.Scheduler;kotlin.time.Duration;kotlin.String){}[0]
+final fun (com.davils.knot.shutdown/ShutdownPlanBuilder<*>).com.davils.kron.core/scheduler(com.davils.kron.core/Scheduler, kotlin.time/Duration = ..., kotlin/String = ...) // com.davils.kron.core/scheduler|scheduler@com.davils.knot.shutdown.ShutdownPlanBuilder<*>(com.davils.kron.core.Scheduler;kotlin.time.Duration;kotlin.String){}[0]
+final fun (com.davils.kron.core/Scheduler).com.davils.kron.core/logTo(com.davils.kore.kheck/Logger, kotlinx.coroutines/CoroutineScope): kotlinx.coroutines/Job // com.davils.kron.core/logTo|logTo@com.davils.kron.core.Scheduler(com.davils.kore.kheck.Logger;kotlinx.coroutines.CoroutineScope){}[0]
+final fun (com.davils.kron.core/Scheduler).com.davils.kron.core/reportFailures(com.davils.knot.failure/FailureHandler, kotlinx.coroutines/CoroutineScope): kotlinx.coroutines/Job // com.davils.kron.core/reportFailures|reportFailures@com.davils.kron.core.Scheduler(com.davils.knot.failure.FailureHandler;kotlinx.coroutines.CoroutineScope){}[0]
 final fun com.davils.kron.core.trigger/cron(com.davils.kron.core.cron/CronExpression, kotlinx.datetime/TimeZone? = ...): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/cron|cron(com.davils.kron.core.cron.CronExpression;kotlinx.datetime.TimeZone?){}[0]
 final fun com.davils.kron.core.trigger/every(kotlin.time/Duration, kotlin.time/Duration = ..., com.davils.kron.core.trigger/EveryMode = ...): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/every|every(kotlin.time.Duration;kotlin.time.Duration;com.davils.kron.core.trigger.EveryMode){}[0]
 final fun com.davils.kron.core.trigger/once(kotlin.time/Duration): com.davils.kron.core.trigger/Trigger // com.davils.kron.core.trigger/once|once(kotlin.time.Duration){}[0]

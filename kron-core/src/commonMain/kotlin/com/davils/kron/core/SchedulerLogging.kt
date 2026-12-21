@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 
-package com.davils.kron.kheck
+package com.davils.kron.core
 
-import com.davils.kheck.api.Logger
-import com.davils.kron.core.JobEvent
-import com.davils.kron.core.Scheduler
+import com.davils.kore.kheck.Logger
+import com.davils.kron.core.internal.SchedulerLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job

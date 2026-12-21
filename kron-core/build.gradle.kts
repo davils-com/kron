@@ -22,7 +22,8 @@ kreate {
     project {
         description = "The scheduler of Davils: one-time, delayed, interval and cron jobs with overlap and misfire " +
             "policies, resilience stages of kontinuity, persisted state behind a store, meters, spans and health in " +
-            "kollect and events on konfetti topics, for the JVM and WebAssembly."
+            "kollect, events on konfetti topics, records of a kore-kheck logger and the shutdown and failure " +
+            "handler of knot, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
@@ -33,13 +34,22 @@ dependencies {
     commonMainApi(libs.kollect.core)
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.kontinuity.core)
+    commonMainApi(libs.knot.shutdown)
+    commonMainApi(libs.knot.failure)
+    commonMainApi(libs.kore.kheck)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(project(":kron-testing")))
     dependencies.add(project.dependencies.create(libs.kotlinx.coroutines.test.get()))
     dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))
     dependencies.add(project.dependencies.create(libs.kontinuity.testing.get()))
+    dependencies.add(project.dependencies.create(libs.knot.testing.get()))
+    dependencies.add(project.dependencies.create(libs.kheck.testing.get()))
 }

@@ -29,7 +29,5 @@ dependencies {
         api(project(":kron-core"))
         api(project(":kron-testing"))
         api(project(":kron-kaml"))
-        api(project(":kron-knot"))
-        api(project(":kron-kheck"))
     }
 }

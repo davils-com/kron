@@ -39,6 +39,15 @@ private const val ASKED: Int = 20
 
 private val noon: Instant = Instant.parse("2026-11-11T12:00:00Z")
 
+private fun firesStrictlyAfter(expression: CronExpression) {
+    var instant = noon
+    repeat(ASKED) {
+        val next = expression.next(instant, TimeZone.UTC) ?: error("an expression with a time")
+        (next > instant) shouldBe true
+        instant = next
+    }
+}
+
 class CronParserPropertyTest : FunSpec({
     context("adversarial texts") {
         test("never throw and show every reason safely") {
@@ -65,12 +74,7 @@ class CronParserPropertyTest : FunSpec({
     context("valid expressions") {
         test("fire strictly after the instant they are asked about") {
             val expression = CronExpression.parse("*/7 * * * * *").shouldBeInstanceOf<CronParsing.Parsed>().expression
-            var instant = noon
-            repeat(ASKED) {
-                val next = expression.next(instant, TimeZone.UTC) ?: error("an expression with a time")
-                (next > instant) shouldBe true
-                instant = next
-            }
+            firesStrictlyAfter(expression)
         }
     }
 })

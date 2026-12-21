@@ -19,8 +19,9 @@ package com.davils.kron.core.fixture
 import kotlinx.coroutines.delay
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
 import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Duration
 
 @OptIn(ExperimentalAtomicApi::class)
@@ -34,7 +35,7 @@ class Counter {
     val maxConcurrent: Int get() = highest.load()
 
     fun enter() {
-        total.incrementAndFetch()
+        total += 1
         val now = current.incrementAndFetch()
         if (now > highest.load()) highest.store(now)
     }
@@ -42,6 +43,6 @@ class Counter {
     suspend fun counted(duration: Duration = Duration.ZERO) {
         enter()
         delay(duration)
-        current.decrementAndFetch()
+        current -= 1
     }
 }

@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "Test support for kron: a virtual clock, an in-memory job store and storage, and a recorder of " +
-            "the job events, for the JVM and WebAssembly; never on a production class path."
+            "the job events, for the JVM, WebAssembly and Kotlin/Native; never on a production class path."
     }
 }
 
@@ -30,7 +30,11 @@ dependencies {
     commonMainApi(libs.kore.testing)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.kotlinx.coroutines.test.get()))

@@ -20,13 +20,14 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.time.Instant
 
 private const val HALF_PAST_TWO: String = "30 2 * * *"
 private const val SPRING_FIRE: String = "2026-03-29T01:30:00Z"
 private const val AUTUMN_FIRE: String = "2026-10-25T00:30:00Z"
 
-private val berlin: TimeZone = TimeZone.of("Europe/Berlin")
+private val berlin: TimeZone = TimeZoneContext.System.get("Europe/Berlin")
 
 private fun next(text: String, after: String): Instant? {
     val expression = CronExpression.parse(text).shouldBeInstanceOf<CronParsing.Parsed>().expression

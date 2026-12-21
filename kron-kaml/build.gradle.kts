@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The persistence SPI of kron in YAML: the records of jobs written and read with kaml through a " +
-            "storage the application provides, without any access to files, for the JVM and WebAssembly."
+            "storage the application provides, without any access to files, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
@@ -30,7 +30,11 @@ dependencies {
     commonMainApi(libs.kaml.core)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(project(":kron-testing")))

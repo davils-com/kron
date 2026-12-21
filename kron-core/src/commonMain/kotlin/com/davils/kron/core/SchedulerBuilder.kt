@@ -25,6 +25,7 @@ import com.davils.kore.core.random.Entropy
 import com.davils.kore.core.random.SecureEntropy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.time.Clock
 import kotlin.time.TimeSource
 
@@ -71,7 +72,7 @@ public class SchedulerBuilder internal constructor(internal val scope: Coroutine
      *
      * @since 1.0.0
      */
-    public var zone: TimeZone = TimeZone.currentSystemDefault()
+    public var zone: TimeZone = TimeZoneContext.System.currentTimeZone()
 
     /**
      * Where the jitter of jobs comes from; [SecureEntropy] by default.

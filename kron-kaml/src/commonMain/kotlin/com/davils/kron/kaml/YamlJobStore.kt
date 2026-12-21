@@ -21,7 +21,7 @@ import com.davils.kron.core.JobRecord
 import com.davils.kron.core.JobStore
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * A [JobStore] that keeps every record as a YAML text in a [RecordStorage] of the application.
@@ -60,7 +60,7 @@ public class YamlJobStore(
         val decoded = codec.decode(text) as? RecordDecoding.Decoded
         val record = decoded?.record
         val isOwn = record?.id == id
-        if (!isOwn) broken.incrementAndFetch()
+        if (!isOwn) broken += 1
         return record.takeIf { isOwn }
     }
 

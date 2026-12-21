@@ -57,6 +57,14 @@ pluginManagement {
     }
 }
 
+plugins {
+    id("com.davils.kreate.settings") version "5.12.0"
+}
+
+pluginManagement.repositories {
+    kreateSettings.localRepository(this)
+}
+
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
 
@@ -75,8 +83,10 @@ dependencyResolutionManagement {
             }
         }
 
+        val kreateLocal = kreateSettings.localRepository(this)
+
         exclusiveContent {
-            forRepositories(davilsReleases, davilsSnapshots)
+            forRepositories(*listOfNotNull(davilsReleases, davilsSnapshots, kreateLocal).toTypedArray())
 
             filter {
                 includeGroupAndSubgroups("com.davils")
@@ -119,6 +129,8 @@ dependencyResolutionManagement {
             }
         }
 
+        kreateSettings.nativeToolchainRepository(this)
+
         mavenCentral()
     }
 }
@@ -128,6 +140,4 @@ rootProject.name = "kron"
 include(":kron-core")
 include(":kron-testing")
 include(":kron-kaml")
-include(":kron-knot")
-include(":kron-kheck")
 include(":kron-bom")

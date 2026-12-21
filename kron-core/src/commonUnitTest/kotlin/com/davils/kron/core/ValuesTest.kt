@@ -132,11 +132,12 @@ class ValuesTest : FunSpec({
     context("stores") {
         test("keep nothing in the empty store") {
             runTest {
-                JobStore.None.save(JobRecord(JOB_ID, "once"))
-                JobStore.None.remove(JOB_ID)
+                val store: JobStore = JobStore.None
+                store.save(JobRecord(JOB_ID, "once"))
+                store.remove(JOB_ID)
 
-                JobStore.None.load(JOB_ID) shouldBe null
-                JobStore.None.toString() shouldBe "JobStore.None"
+                store.load(JOB_ID) shouldBe null
+                store.toString() shouldBe "JobStore.None"
             }
         }
     }

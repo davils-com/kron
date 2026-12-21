@@ -91,8 +91,6 @@ kreate {
                 ":kron-core",
                 ":kron-testing",
                 ":kron-kaml",
-                ":kron-knot",
-                ":kron-kheck",
             )
         }
 

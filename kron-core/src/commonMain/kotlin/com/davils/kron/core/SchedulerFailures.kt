@@ -14,12 +14,10 @@
  * limitations under the License.
  */
 
-package com.davils.kron.knot
+package com.davils.kron.core
 
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.FailureOrigin
-import com.davils.kron.core.JobEvent
-import com.davils.kron.core.Scheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job

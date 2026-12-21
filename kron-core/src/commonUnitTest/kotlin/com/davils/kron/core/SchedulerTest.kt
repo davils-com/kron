@@ -49,6 +49,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -66,6 +67,25 @@ private val slowRun: Duration = 3.seconds
 private val shortRun: Duration = 2.seconds
 private val overlapSpan: Duration = 5.seconds
 private val fixedDelaySpan: Duration = 31.seconds
+
+private suspend fun degradesAndRecovers(test: TestScope) {
+    with(test) {
+        var isBroken = true
+        val scheduler = schedulerOf { failureThreshold = FAILURE_THRESHOLD }
+        scheduler.scheduled(every(1.seconds)) { check(!isBroken) { BROKEN } }
+
+        passed(1.seconds)
+        scheduler.check() shouldBe Health.Up
+        passed(1.seconds)
+        scheduler.check() shouldBe Health.degraded(ReasonCode.ThresholdCrossed)
+        scheduler.failingJobs shouldContainExactly mapOf(JOB_ID to FAILURE_THRESHOLD)
+        isBroken = false
+        passed(1.seconds)
+
+        scheduler.check() shouldBe Health.Up
+        scheduler.failingJobs shouldBe emptyMap()
+    }
+}
 
 class SchedulerTest : FunSpec({
     context("one-time jobs") {
@@ -227,20 +247,7 @@ class SchedulerTest : FunSpec({
     context("health") {
         test("degrades while a job keeps failing and recovers with its next success") {
             runTest {
-                var isBroken = true
-                val scheduler = schedulerOf { failureThreshold = FAILURE_THRESHOLD }
-                scheduler.scheduled(every(1.seconds)) { check(!isBroken) { BROKEN } }
-
-                passed(1.seconds)
-                scheduler.check() shouldBe Health.Up
-                passed(1.seconds)
-                scheduler.check() shouldBe Health.degraded(ReasonCode.ThresholdCrossed)
-                scheduler.failingJobs shouldContainExactly mapOf(JOB_ID to FAILURE_THRESHOLD)
-                isBroken = false
-                passed(1.seconds)
-
-                scheduler.check() shouldBe Health.Up
-                scheduler.failingJobs shouldBe emptyMap()
+                degradesAndRecovers(this)
             }
         }
     }

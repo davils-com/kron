@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kron.knot
+package com.davils.kron.core
 
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.failure.failures
@@ -22,9 +22,6 @@ import com.davils.knot.shutdown.ShutdownRegistration
 import com.davils.knot.shutdown.report.TaskOutcome
 import com.davils.knot.shutdown.shutdown
 import com.davils.knot.testing.RecordingFailureSink
-import com.davils.kron.core.JobId
-import com.davils.kron.core.Scheduler
-import com.davils.kron.core.scheduler
 import com.davils.kron.core.trigger.every
 import com.davils.kron.core.trigger.once
 import com.davils.kron.testing.VirtualClock
@@ -50,25 +47,32 @@ private fun TestScope.schedulerOf(): Scheduler = scheduler(backgroundScope) {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
+private suspend fun stopsDrainsAndCloses(test: TestScope) {
+    with(test) {
+        val scheduler = schedulerOf()
+        var isFinished = false
+        scheduler.schedule(job, once(1.seconds)) {
+            delay(2.seconds)
+            isFinished = true
+        }
+        advanceTimeBy(1.seconds)
+        runCurrent()
+
+        val report = shutdown(backgroundScope) { scheduler(scheduler) }.initiate()
+
+        isFinished shouldBe true
+        scheduler.isStopped shouldBe true
+        report.tasks.map { task -> task.name.value } shouldBe listOf("scheduler-drain", "scheduler-close")
+        report.tasks.forEach { task -> task.outcome.shouldBeInstanceOf<TaskOutcome.Completed>() }
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class KnotBindingsTest : FunSpec({
     context("shutdown") {
         test("stops, drains and closes the scheduler") {
             runTest {
-                val scheduler = schedulerOf()
-                var isFinished = false
-                scheduler.schedule(job, once(1.seconds)) {
-                    delay(2.seconds)
-                    isFinished = true
-                }
-                advanceTimeBy(1.seconds)
-                runCurrent()
-
-                val report = shutdown(backgroundScope) { scheduler(scheduler) }.initiate()
-
-                isFinished shouldBe true
-                scheduler.isStopped shouldBe true
-                report.tasks.map { task -> task.name.value } shouldBe listOf("scheduler-drain", "scheduler-close")
-                report.tasks.forEach { task -> task.outcome.shouldBeInstanceOf<TaskOutcome.Completed>() }
+                stopsDrainsAndCloses(this)
             }
         }
 

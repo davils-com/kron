@@ -49,7 +49,7 @@ import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -203,7 +203,7 @@ internal class JobRunner(
             telemetry.skipped(id, scheduledAt)
             return
         }
-        active.incrementAndFetch()
+        active += 1
         show(JobState.Running)
         val run = context.runs.launch { performed(scheduledAt, firedAt) }
         if (timing.isAwaitingRuns) run.join()

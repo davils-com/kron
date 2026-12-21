@@ -20,6 +20,7 @@ import com.davils.kron.core.SchedulerLimits
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.number
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -54,7 +55,7 @@ internal class CronSchedule(
 
     private fun instantOf(time: LocalDateTime, zone: TimeZone): Instant? {
         if (!matches(time)) return null
-        return time.toInstant(zone)
+        return time.toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
     }
 
     private fun advanced(time: LocalDateTime): LocalDateTime {

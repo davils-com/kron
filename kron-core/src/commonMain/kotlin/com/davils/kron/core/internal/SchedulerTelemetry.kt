@@ -27,7 +27,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableMap
 import com.davils.kore.core.concurrency.Guard
 import com.davils.kore.core.concurrency.guard
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kron.core.JobEvent
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobOutcome
@@ -40,8 +40,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Instant
 
 private const val JOB_SPAN: String = "kron.job"
@@ -68,13 +68,13 @@ internal class SchedulerTelemetry(private val configuration: SchedulerConfigurat
     val failingJobs: Map<JobId, Int> get() = lock.locked { failing }.immutableMap()
 
     fun scheduled(id: JobId, next: Instant) {
-        jobCount.incrementAndFetch()
+        jobCount += 1
         counted()
         emit(JobEvent.Scheduled(id, next))
     }
 
     fun started(id: JobId, scheduledAt: Instant): Span {
-        runningCount.incrementAndFetch()
+        runningCount += 1
         counted()
         emit(JobEvent.Started(id, scheduledAt))
         val span = configuration.tracer.start(JOB_SPAN)
@@ -84,7 +84,7 @@ internal class SchedulerTelemetry(private val configuration: SchedulerConfigurat
     }
 
     fun finished(run: JobRun, span: Span) {
-        runningCount.decrementAndFetch()
+        runningCount -= 1
         counted()
         meters?.finished(run.outcome, run.duration)
         lock.locked { failing = countsAfter(failing, run) }
@@ -104,13 +104,13 @@ internal class SchedulerTelemetry(private val configuration: SchedulerConfigurat
     }
 
     fun completed(id: JobId, isCounted: Boolean) {
-        if (isCounted) jobCount.decrementAndFetch()
+        if (isCounted) jobCount -= 1
         counted()
         emit(JobEvent.Completed(id))
     }
 
     fun cancelled(id: JobId, isCounted: Boolean) {
-        if (isCounted) jobCount.decrementAndFetch()
+        if (isCounted) jobCount -= 1
         counted()
         lock.locked { failing = failing - id }
         emit(JobEvent.Cancelled(id))
@@ -131,8 +131,8 @@ internal class SchedulerTelemetry(private val configuration: SchedulerConfigurat
     private fun emit(event: JobEvent) {
         local.tryEmit(event)
         val target = topic?.takeIf { listened -> listened.hasConsumers } ?: return
-        val result = contained { target.offer(event) }.getOrNull()
-        if (result is PublishResult.Published) return
+        val result = isolated { target.offer(event) }.getOrNull()
+        if (result is PublishResult.Published<*>) return
         meters?.rejectedEvent()
     }
 

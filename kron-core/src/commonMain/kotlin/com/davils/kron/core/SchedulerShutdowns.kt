@@ -14,12 +14,11 @@
  * limitations under the License.
  */
 
-package com.davils.kron.knot
+package com.davils.kron.core
 
 import com.davils.knot.shutdown.Shutdown
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.knot.shutdown.ShutdownRegistration
-import com.davils.kron.core.Scheduler
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

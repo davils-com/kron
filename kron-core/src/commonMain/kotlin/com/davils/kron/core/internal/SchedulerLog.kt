@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-package com.davils.kron.kheck
+package com.davils.kron.core.internal
 
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.debug
-import com.davils.kheck.api.info
-import com.davils.kheck.api.warn
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.debug
+import com.davils.kore.kheck.info
+import com.davils.kore.kheck.warn
 import com.davils.kron.core.JobEvent
 import com.davils.kron.core.JobOutcome
 

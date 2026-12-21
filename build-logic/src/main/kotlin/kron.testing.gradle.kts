@@ -40,6 +40,8 @@ kreate {
             failOnNoDiscoveredTests = true
             legacyTestSourceSet = LegacyTestPolicy.FAIL
             maxParallelForks = parallelForks
+            timeoutMinutes = 30L
+            compileNativeTestsOfOtherHosts = true
 
             report {
                 enabled = true
@@ -56,6 +58,7 @@ kreate {
             suites {
                 named("unitTest") {
                     nonJvmTargets = true
+                    nodeJsArgs = listOf("--max-old-space-size=4096")
                     dependencies {
                         implementation(koreTesting)
                     }
