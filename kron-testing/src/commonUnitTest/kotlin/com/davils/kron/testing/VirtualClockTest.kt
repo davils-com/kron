@@ -59,6 +59,19 @@ class VirtualClockTest : FunSpec({
             }
         }
 
+        test("is set without moving its time source") {
+            runTest {
+                val clock = VirtualClock(testScheduler.timeSource, start)
+
+                clock.jump(1.minutes)
+                clock.jump((-1).minutes)
+                clock.jump((-1).minutes)
+                advanceTimeBy(1.seconds)
+
+                clock.now() shouldBe start - 1.minutes + 1.seconds
+            }
+        }
+
         test("starts at the current time by default") {
             runTest {
                 val before = Clock.System.now()

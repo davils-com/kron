@@ -13,6 +13,7 @@ public final class com/davils/kron/testing/VirtualClock : kotlin/time/Clock {
 	public fun <init> (Lkotlin/time/TimeSource$WithComparableMarks;Lkotlin/time/Instant;)V
 	public synthetic fun <init> (Lkotlin/time/TimeSource$WithComparableMarks;Lkotlin/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getStart ()Lkotlin/time/Instant;
+	public final fun jump-LRDsOJo (J)V
 	public fun now ()Lkotlin/time/Instant;
 	public fun toString ()Ljava/lang/String;
 }

@@ -24,6 +24,7 @@ final class com.davils.kron.testing/VirtualClock : kotlin.time/Clock { // com.da
     final val start // com.davils.kron.testing/VirtualClock.start|{}start[0]
         final fun <get-start>(): kotlin.time/Instant // com.davils.kron.testing/VirtualClock.start.<get-start>|<get-start>(){}[0]
 
+    final fun jump(kotlin.time/Duration) // com.davils.kron.testing/VirtualClock.jump|jump(kotlin.time.Duration){}[0]
     final fun now(): kotlin.time/Instant // com.davils.kron.testing/VirtualClock.now|now(){}[0]
     final fun toString(): kotlin/String // com.davils.kron.testing/VirtualClock.toString|toString(){}[0]
 }
