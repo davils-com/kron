@@ -75,7 +75,10 @@ The rules of Kore apply unchanged; the most important ones:
 - **No input in messages.** Job ids are safe by grammar; cron texts and fingerprints are shown through `SafeText`; a
   run shows the type of its failure, never its message.
 - **Missed times are never caught up one by one**: a misfire runs once or is skipped, then the schedule continues from
-  now.
+  now. The same holds after `Scheduler.reconcile`.
+- **Absolute times follow the wall clock, durations the time source.** A cron job or a job at an instant never fires
+  before its wall time and never twice for a time it fired at; a delay or an interval is measured on the time source.
+  kron learns of sleeps, set clocks and new zones only through `Scheduler.reconcile` and never watches the system.
 
 ## Tests
 

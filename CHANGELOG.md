@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`Scheduler.reconcile(ClockDisruption)`.** A scheduler can be told what it cannot see on its own: a sleep of the
+  machine (`Resumed`), a wall clock that was set (`Jumped`), a new zone of the system (`ZoneChanged`) or a change it
+  cannot name (`Unknown`). Every waiting job is checked against the wall clock as it is now: a time missed by more
+  than the misfire threshold misfires once by its policy, cron jobs keep their wall times and never fire twice for a
+  time they fired at, jobs on durations move with a `Jumped` and otherwise never wait longer than their delay or
+  interval, and paused and running jobs keep their state. kron still watches nothing itself.
+- **`ClockDisruption.ZoneChanged` and `Scheduler.zone`.** Cron jobs without a zone of their own and jobs scheduled
+  later follow the new zone; cron jobs with their own zone keep it.
+- **`JobEvent.Rescheduled`** with the previous and the next time and the cause, and **`JobEvent.Misfired.cause`**, the
+  change of the clock that showed a miss, or `null` when the job noticed it when it came due. The scheduler log writes
+  `Rescheduled` at info with the fields `previous`, `next` and `cause`, and a misfire with its `cause`.
+- **The meters `kron.scheduler.reconciliations` and `kron.scheduler.rescheduled`.**
+- **`VirtualClock.jump`** in `kron-testing` sets the virtual wall clock without moving its time source, as a sleep of
+  the machine or a correction of the time does.
+
+### Fixed
+
+- **A job on an absolute time fired early after the wall clock went back.** A scheduler waits for a job on its
+  monotonic time source; when the wall clock was set back while it waited, a cron job or a job at an instant fired
+  before its time on the wall clock and took that time as done. Such a job now waits again until the wall clock reaches
+  its time. Jobs on durations still fire after their delay or interval on the time source.
+
 ## 2.0.1 - 2026-12-21
 
 ### Fixed

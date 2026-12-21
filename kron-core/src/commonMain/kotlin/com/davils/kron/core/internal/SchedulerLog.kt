@@ -29,6 +29,9 @@ private const val SCHEDULED_AT: String = "scheduled_at"
 private const val POLICY: String = "policy"
 private const val OUTCOME: String = "outcome"
 private const val ELAPSED: String = "elapsed"
+private const val PREVIOUS: String = "previous"
+private const val CAUSE: String = "cause"
+private const val NONE: String = "none"
 
 internal class SchedulerLog(private val logger: Logger) {
     fun scheduled(event: JobEvent.Scheduled) {
@@ -59,8 +62,19 @@ internal class SchedulerLog(private val logger: Logger) {
         logger.warn {
             field(name = JOB, value = event.id.value)
             field(name = POLICY, value = event.policy.name.lowercase())
+            event.cause?.let { cause -> field(name = CAUSE, value = cause.kind) }
             timestamp(name = SCHEDULED_AT, value = event.scheduledAt)
             "missed a run of a job"
+        }
+    }
+
+    fun rescheduled(event: JobEvent.Rescheduled) {
+        logger.info {
+            field(name = JOB, value = event.id.value)
+            field(name = CAUSE, value = event.cause.kind)
+            timestamp(name = PREVIOUS, value = event.previous)
+            event.next?.let { next -> timestamp(name = NEXT, value = next) } ?: field(name = NEXT, value = NONE)
+            "moved the time of a job after a change of the clock"
         }
     }
 

@@ -23,7 +23,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.datetime.TimeZone
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
+@OptIn(ExperimentalAtomicApi::class)
 internal class SchedulerContext(val configuration: SchedulerConfiguration) {
     private val parent: Job? = configuration.scope.coroutineContext[Job]
     private val loopJob: CompletableJob = SupervisorJob(parent)
@@ -36,6 +40,14 @@ internal class SchedulerContext(val configuration: SchedulerConfiguration) {
     val permits: Semaphore = Semaphore(configuration.parallelism)
 
     val telemetry: SchedulerTelemetry = SchedulerTelemetry(configuration)
+
+    private val currentZone: AtomicReference<TimeZone> = AtomicReference(configuration.zone)
+
+    val zone: TimeZone get() = currentZone.load()
+
+    fun rezone(zone: TimeZone) {
+        currentZone.store(zone)
+    }
 
     fun stopLoops() {
         loopJob.cancel()

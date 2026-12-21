@@ -349,6 +349,8 @@ final class com.davils.kron.core/Scheduler : com.davils.kollect.core.health/Heal
         final fun <get-isStopped>(): kotlin/Boolean // com.davils.kron.core/Scheduler.isStopped.<get-isStopped>|<get-isStopped>(){}[0]
     final val jobs // com.davils.kron.core/Scheduler.jobs|{}jobs[0]
         final fun <get-jobs>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kron.core/ScheduledJob>> // com.davils.kron.core/Scheduler.jobs.<get-jobs>|<get-jobs>(){}[0]
+    final val zone // com.davils.kron.core/Scheduler.zone|{}zone[0]
+        final fun <get-zone>(): kotlinx.datetime/TimeZone // com.davils.kron.core/Scheduler.zone.<get-zone>|<get-zone>(){}[0]
 
     final fun close() // com.davils.kron.core/Scheduler.close|close(){}[0]
     final fun get(com.davils.kron.core/JobId): com.davils.kron.core/ScheduledJob? // com.davils.kron.core/Scheduler.get|get(com.davils.kron.core.JobId){}[0]
@@ -356,6 +358,7 @@ final class com.davils.kron.core/Scheduler : com.davils.kollect.core.health/Heal
     final fun toString(): kotlin/String // com.davils.kron.core/Scheduler.toString|toString(){}[0]
     final suspend fun check(): com.davils.kollect.core.health/Health // com.davils.kron.core/Scheduler.check|check(){}[0]
     final suspend fun drain() // com.davils.kron.core/Scheduler.drain|drain(){}[0]
+    final suspend fun reconcile(com.davils.kron.core/ClockDisruption) // com.davils.kron.core/Scheduler.reconcile|reconcile(com.davils.kron.core.ClockDisruption){}[0]
     final suspend fun schedule(com.davils.kron.core/JobId, com.davils.kron.core.trigger/Trigger, kotlin/Function1<com.davils.kron.core.job/JobBuilder, kotlin/Unit> = ..., kotlin.coroutines/SuspendFunction1<com.davils.kron.core/JobContext, kotlin/Unit>): com.davils.kron.core/ScheduleResult // com.davils.kron.core/Scheduler.schedule|schedule(com.davils.kron.core.JobId;com.davils.kron.core.trigger.Trigger;kotlin.Function1<com.davils.kron.core.job.JobBuilder,kotlin.Unit>;kotlin.coroutines.SuspendFunction1<com.davils.kron.core.JobContext,kotlin.Unit>){}[0]
 }
 
@@ -462,6 +465,45 @@ final value class com.davils.kron.core/JobId { // com.davils.kron.core/JobId|nul
     }
 }
 
+sealed class com.davils.kron.core/ClockDisruption { // com.davils.kron.core/ClockDisruption|null[0]
+    final class Jumped : com.davils.kron.core/ClockDisruption { // com.davils.kron.core/ClockDisruption.Jumped|null[0]
+        constructor <init>(kotlin.time/Duration) // com.davils.kron.core/ClockDisruption.Jumped.<init>|<init>(kotlin.time.Duration){}[0]
+
+        final val delta // com.davils.kron.core/ClockDisruption.Jumped.delta|{}delta[0]
+            final fun <get-delta>(): kotlin.time/Duration // com.davils.kron.core/ClockDisruption.Jumped.delta.<get-delta>|<get-delta>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/ClockDisruption.Jumped.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core/ClockDisruption.Jumped.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/ClockDisruption.Jumped.toString|toString(){}[0]
+    }
+
+    final class Resumed : com.davils.kron.core/ClockDisruption { // com.davils.kron.core/ClockDisruption.Resumed|null[0]
+        constructor <init>(kotlin.time/Duration? = ...) // com.davils.kron.core/ClockDisruption.Resumed.<init>|<init>(kotlin.time.Duration?){}[0]
+
+        final val asleepFor // com.davils.kron.core/ClockDisruption.Resumed.asleepFor|{}asleepFor[0]
+            final fun <get-asleepFor>(): kotlin.time/Duration? // com.davils.kron.core/ClockDisruption.Resumed.asleepFor.<get-asleepFor>|<get-asleepFor>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/ClockDisruption.Resumed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core/ClockDisruption.Resumed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/ClockDisruption.Resumed.toString|toString(){}[0]
+    }
+
+    final class ZoneChanged : com.davils.kron.core/ClockDisruption { // com.davils.kron.core/ClockDisruption.ZoneChanged|null[0]
+        constructor <init>(kotlinx.datetime/TimeZone) // com.davils.kron.core/ClockDisruption.ZoneChanged.<init>|<init>(kotlinx.datetime.TimeZone){}[0]
+
+        final val zone // com.davils.kron.core/ClockDisruption.ZoneChanged.zone|{}zone[0]
+            final fun <get-zone>(): kotlinx.datetime/TimeZone // com.davils.kron.core/ClockDisruption.ZoneChanged.zone.<get-zone>|<get-zone>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kron.core/ClockDisruption.ZoneChanged.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kron.core/ClockDisruption.ZoneChanged.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/ClockDisruption.ZoneChanged.toString|toString(){}[0]
+    }
+
+    final object Unknown : com.davils.kron.core/ClockDisruption { // com.davils.kron.core/ClockDisruption.Unknown|null[0]
+        final fun toString(): kotlin/String // com.davils.kron.core/ClockDisruption.Unknown.toString|toString(){}[0]
+    }
+}
+
 sealed class com.davils.kron.core/JobEvent : com.davils.konfetti.core/Event { // com.davils.kron.core/JobEvent|null[0]
     final val id // com.davils.kron.core/JobEvent.id|{}id[0]
         final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kron.core/JobEvent.id.<get-id>|<get-id>(){}[0]
@@ -482,12 +524,25 @@ sealed class com.davils.kron.core/JobEvent : com.davils.konfetti.core/Event { //
     }
 
     final class Misfired : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Misfired|null[0]
+        final val cause // com.davils.kron.core/JobEvent.Misfired.cause|{}cause[0]
+            final fun <get-cause>(): com.davils.kron.core/ClockDisruption? // com.davils.kron.core/JobEvent.Misfired.cause.<get-cause>|<get-cause>(){}[0]
         final val policy // com.davils.kron.core/JobEvent.Misfired.policy|{}policy[0]
             final fun <get-policy>(): com.davils.kron.core.job/Misfire // com.davils.kron.core/JobEvent.Misfired.policy.<get-policy>|<get-policy>(){}[0]
         final val scheduledAt // com.davils.kron.core/JobEvent.Misfired.scheduledAt|{}scheduledAt[0]
             final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kron.core/JobEvent.Misfired.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
 
         final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Misfired.toString|toString(){}[0]
+    }
+
+    final class Rescheduled : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Rescheduled|null[0]
+        final val cause // com.davils.kron.core/JobEvent.Rescheduled.cause|{}cause[0]
+            final fun <get-cause>(): com.davils.kron.core/ClockDisruption // com.davils.kron.core/JobEvent.Rescheduled.cause.<get-cause>|<get-cause>(){}[0]
+        final val next // com.davils.kron.core/JobEvent.Rescheduled.next|{}next[0]
+            final fun <get-next>(): kotlin.time/Instant? // com.davils.kron.core/JobEvent.Rescheduled.next.<get-next>|<get-next>(){}[0]
+        final val previous // com.davils.kron.core/JobEvent.Rescheduled.previous|{}previous[0]
+            final fun <get-previous>(): kotlin.time/Instant // com.davils.kron.core/JobEvent.Rescheduled.previous.<get-previous>|<get-previous>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kron.core/JobEvent.Rescheduled.toString|toString(){}[0]
     }
 
     final class Scheduled : com.davils.kron.core/JobEvent { // com.davils.kron.core/JobEvent.Scheduled|null[0]

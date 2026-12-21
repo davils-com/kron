@@ -16,11 +16,13 @@
 
 package com.davils.kron.core.internal
 
+import com.davils.kontinuity.core.Stage
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.concurrency.Guard
 import com.davils.kore.core.concurrency.guard
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.random.nextFraction
+import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobContext
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobOutcome
@@ -65,8 +67,7 @@ internal class JobRunner(
     private val configuration = context.configuration
     private val telemetry = context.telemetry
     private val clock = configuration.clock
-    private val zone = (plan.trigger as? Trigger.Cron)?.zone ?: configuration.zone
-    private val timing = Timing(plan.trigger, zone)
+    private val timing = Timing(plan.trigger, (plan.trigger as? Trigger.Cron)?.zone ?: context.zone)
     private val requests = Channel<JobRequest>(Channel.UNLIMITED)
     private val paused = AtomicBoolean(false)
     private val finished = AtomicBoolean(false)
@@ -77,6 +78,7 @@ internal class JobRunner(
     private val lastRun = AtomicReference<JobRun?>(null)
     private val lock: Guard = guard()
     private var record: JobRecord = plan.record ?: JobRecord(plan.id, plan.trigger.fingerprint)
+    private val anchor = AtomicReference(anchorOf(plan))
     private val loop = AtomicReference<Job?>(null)
     private val first: Instant? = timing.initial(plan.record, clock.now())
     private val scheduled = MutableStateFlow(stateOf(first))
@@ -123,6 +125,10 @@ internal class JobRunner(
         requests.trySend(JobRequest.RunNow)
     }
 
+    fun reconcile(disruption: ClockDisruption) {
+        requests.trySend(JobRequest.Reconcile(disruption))
+    }
+
     suspend fun cancel() {
         loop.load()?.cancel()
         val isWaiting = !finished.exchange(true)
@@ -147,7 +153,7 @@ internal class JobRunner(
 
     private suspend fun cycle(due: Instant): Instant? {
         show(waitingState(due))
-        val request = awaitDue(due) ?: return fired(due)
+        val request = awaitDue(due) ?: return arrived(due)
         return handled(request, due)
     }
 
@@ -166,6 +172,24 @@ internal class JobRunner(
         JobRequest.Pause -> due
         JobRequest.Resume -> resumedFrom(due)
         JobRequest.RunNow -> ranNow(due)
+        is JobRequest.Reconcile -> reconciled(due, request.disruption)
+    }
+
+    private suspend fun reconciled(due: Instant, disruption: ClockDisruption): Instant? {
+        val now = clock.now()
+        val realigned = timing.realigned(due = due, now = now, anchor = anchor.load(), disruption = disruption)
+        if (realigned != due) {
+            telemetry.rescheduled(id = id, previous = due, next = realigned, cause = disruption)
+            persisted { known -> known.next(realigned) }
+        }
+        if (realigned == null || paused.load() || realigned > now) return realigned
+        return fired(realigned, disruption)
+    }
+
+    private suspend fun arrived(due: Instant): Instant? {
+        val isEarly = timing.isOnWallClock && clock.now() < due
+        if (isEarly) return due
+        return fired(due, cause = null)
     }
 
     private fun resumedFrom(due: Instant): Instant? {
@@ -180,16 +204,17 @@ internal class JobRunner(
         return due
     }
 
-    private suspend fun fired(due: Instant): Instant? {
+    private suspend fun fired(due: Instant, cause: ClockDisruption?): Instant? {
         val now = clock.now()
+        anchor.store(due)
         val isLate = now - due > options.misfireThreshold
-        if (isLate) return misfired(due, now)
+        if (isLate) return misfired(due, now, cause)
         execute(scheduledAt = due, firedAt = now)
         return advanced(due)
     }
 
-    private suspend fun misfired(due: Instant, now: Instant): Instant? {
-        telemetry.misfired(id, due, options.misfire)
+    private suspend fun misfired(due: Instant, now: Instant, cause: ClockDisruption?): Instant? {
+        telemetry.misfired(id = id, scheduledAt = due, policy = options.misfire, cause = cause)
         if (options.misfire == Misfire.RunOnce) execute(scheduledAt = due, firedAt = now)
         val next = timing.resumed(now)
         persisted { known -> known.fired(due, next) }
@@ -232,7 +257,7 @@ internal class JobRunner(
         val span = telemetry.started(id, scheduledAt)
         val mark = configuration.timeSource.markNow()
         val jobContext = JobContext(id = id, scheduledAt = scheduledAt, firedAt = firedAt, lastRun = lastRun.load())
-        val result = attempted { timed { staged { action(jobContext) } } }
+        val result = attempted { timed(options.timeout) { staged(options.stages) { action(jobContext) } } }
         val failure = result.exceptionOrNull()
         val run = JobRun(
             id = id,
@@ -246,18 +271,6 @@ internal class JobRunner(
         mutableRuns.tryEmit(run)
         telemetry.finished(run, span)
         persisted { known -> known.ended(run.outcome) }
-    }
-
-    private suspend fun timed(block: suspend () -> Unit): Unit? = withTimeoutOrNull(options.timeout) { block() }
-
-    private suspend fun staged(block: suspend () -> Unit) {
-        val wrapped = options.stages.foldRight(block) { stage, inner -> suspend { stage.execute(inner) } }
-        wrapped()
-    }
-
-    private fun outcomeOf(failure: Throwable?, isFinished: Boolean): JobOutcome {
-        if (failure != null) return JobOutcome.Failed
-        return JobOutcome.Succeeded.takeIf { isFinished } ?: JobOutcome.TimedOut
     }
 
     private suspend fun persisted(change: (JobRecord) -> JobRecord) {
@@ -287,6 +300,23 @@ internal class JobRunner(
         fun stateOf(first: Instant?): JobState {
             if (first == null) return JobState.Completed
             return JobState.Waiting(first)
+        }
+
+        suspend fun timed(timeout: Duration, block: suspend () -> Unit): Unit? = withTimeoutOrNull(timeout) { block() }
+
+        suspend fun staged(stages: List<Stage>, block: suspend () -> Unit) {
+            val wrapped = stages.foldRight(block) { stage, inner -> suspend { stage.execute(inner) } }
+            wrapped()
+        }
+
+        fun outcomeOf(failure: Throwable?, isFinished: Boolean): JobOutcome {
+            if (failure != null) return JobOutcome.Failed
+            return JobOutcome.Succeeded.takeIf { isFinished } ?: JobOutcome.TimedOut
+        }
+
+        fun anchorOf(plan: JobPlan): Instant? {
+            val known = plan.record?.takeIf { stored -> stored.fingerprint == plan.trigger.fingerprint }
+            return known?.lastFiredAt
         }
     }
 }

@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.TimeZone
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
@@ -92,6 +93,14 @@ public class Scheduler internal constructor(public val configuration: SchedulerC
     public val failingJobs: Map<JobId, Int> get() = context.telemetry.failingJobs
 
     /**
+     * The zone the scheduler reads cron expressions without a zone of their own in: [SchedulerConfiguration.zone]
+     * until a [ClockDisruption.ZoneChanged] is told through [reconcile].
+     *
+     * @since 2.1.0
+     */
+    public val zone: TimeZone get() = context.zone
+
+    /**
      * Schedules a job named [id] that runs [action] whenever [trigger] fires.
      *
      * A persistent job first loads its record from the [store][SchedulerConfiguration.store]: if the record was
@@ -132,6 +141,39 @@ public class Scheduler internal constructor(public val configuration: SchedulerC
      * @since 1.0.0
      */
     public operator fun get(id: JobId): ScheduledJob? = jobs.value.firstOrNull { job -> job.id == id }
+
+    /**
+     * Tells the scheduler of a change of time it cannot see on its own, such as a sleep of the machine, a wall clock
+     * that was set or a new zone of the system, and checks the time of every job against it.
+     *
+     * A scheduler waits on a monotonic time source, so without this call a job fires late after the machine slept and
+     * at the wrong wall time after the clock was set. After it, every waiting job is due as its trigger says on the
+     * wall clock as it is now:
+     *
+     * - A job whose time passed by more than its misfire threshold misfires once: it runs once or is skipped by its
+     *   [Misfire][com.davils.kron.core.job.Misfire] policy, then continues from now; missed times are never caught up
+     *   one by one. A time that passed by less runs at once.
+     * - Jobs on absolute times, `once` at an instant and cron expressions, keep their times on the wall clock; a cron
+     *   job never fires twice for a time it already fired at, even when the clock went back before it.
+     * - Jobs on durations move with a [ClockDisruption.Jumped], and after any other disruption never wait longer than
+     *   their delay or interval from now.
+     * - [ClockDisruption.ZoneChanged] moves the cron jobs that follow the zone of the scheduler and the jobs scheduled
+     *   later to the new zone.
+     *
+     * A job whose time moved emits [JobEvent.Rescheduled], a miss emits [JobEvent.Misfired] with the disruption as its
+     * cause. Paused jobs keep their new time until they resume; runs that run are not touched and their overlap policy
+     * still holds. A stopped scheduler ignores the call. It is safe to call from any thread and as often as changes are
+     * observed; a call that changes nothing moves no job.
+     *
+     * @param disruption the change of time.
+     * @since 2.1.0
+     */
+    public suspend fun reconcile(disruption: ClockDisruption): Unit = guard.withLock {
+        if (stopped.load()) return@withLock
+        context.telemetry.reconciled()
+        if (disruption is ClockDisruption.ZoneChanged) context.rezone(disruption.zone)
+        jobs.value.forEach { job -> job.reconcile(disruption) }
+    }
 
     /**
      * Stops the scheduler: no job fires any more and [schedule] answers [ScheduleResult.Closed]; runs that run go on.

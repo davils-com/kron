@@ -1,3 +1,37 @@
+public abstract class com/davils/kron/core/ClockDisruption {
+}
+
+public final class com/davils/kron/core/ClockDisruption$Jumped : com/davils/kron/core/ClockDisruption {
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDelta-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kron/core/ClockDisruption$Resumed : com/davils/kron/core/ClockDisruption {
+	public fun <init> ()V
+	public synthetic fun <init> (Lkotlin/time/Duration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAsleepFor-FghU774 ()Lkotlin/time/Duration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kron/core/ClockDisruption$Unknown : com/davils/kron/core/ClockDisruption {
+	public static final field INSTANCE Lcom/davils/kron/core/ClockDisruption$Unknown;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kron/core/ClockDisruption$ZoneChanged : com/davils/kron/core/ClockDisruption {
+	public fun <init> (Lkotlinx/datetime/TimeZone;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getZone ()Lkotlinx/datetime/TimeZone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kron/core/JobContext {
 	public final fun getFiredAt ()Lkotlin/time/Instant;
 	public final fun getId-YTacQAU ()Ljava/lang/String;
@@ -30,8 +64,16 @@ public final class com/davils/kron/core/JobEvent$Finished : com/davils/kron/core
 }
 
 public final class com/davils/kron/core/JobEvent$Misfired : com/davils/kron/core/JobEvent {
+	public final fun getCause ()Lcom/davils/kron/core/ClockDisruption;
 	public final fun getPolicy ()Lcom/davils/kron/core/job/Misfire;
 	public final fun getScheduledAt ()Lkotlin/time/Instant;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kron/core/JobEvent$Rescheduled : com/davils/kron/core/JobEvent {
+	public final fun getCause ()Lcom/davils/kron/core/ClockDisruption;
+	public final fun getNext ()Lkotlin/time/Instant;
+	public final fun getPrevious ()Lkotlin/time/Instant;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -200,7 +242,9 @@ public final class com/davils/kron/core/Scheduler : com/davils/kollect/core/heal
 	public final fun getEvents ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getFailingJobs ()Ljava/util/Map;
 	public final fun getJobs ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getZone ()Lkotlinx/datetime/TimeZone;
 	public final fun isStopped ()Z
+	public final fun reconcile (Lcom/davils/kron/core/ClockDisruption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun schedule-wM34OU4 (Ljava/lang/String;Lcom/davils/kron/core/trigger/Trigger;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun schedule-wM34OU4$default (Lcom/davils/kron/core/Scheduler;Ljava/lang/String;Lcom/davils/kron/core/trigger/Trigger;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun stop ()V

@@ -16,8 +16,14 @@
 
 package com.davils.kron.core.internal
 
-internal enum class JobRequest {
-    Pause,
-    Resume,
-    RunNow,
+import com.davils.kron.core.ClockDisruption
+
+internal sealed interface JobRequest {
+    object Pause : JobRequest
+
+    object Resume : JobRequest
+
+    object RunNow : JobRequest
+
+    class Reconcile(val disruption: ClockDisruption) : JobRequest
 }

@@ -34,6 +34,10 @@ internal class SchedulerMeters(registry: MeterRegistry, private val name: String
         counterOf(registry = registry, metric = "kron.scheduler.skipped", text = SKIPPED_TEXT)
     private val misfires: Counter =
         counterOf(registry = registry, metric = "kron.scheduler.misfires", text = MISFIRES_TEXT)
+    private val rescheduled: Counter =
+        counterOf(registry = registry, metric = "kron.scheduler.rescheduled", text = RESCHEDULED_TEXT)
+    private val reconciliations: Counter =
+        counterOf(registry = registry, metric = "kron.scheduler.reconciliations", text = RECONCILIATIONS_TEXT)
     private val rejectedEvents: Counter =
         counterOf(registry = registry, metric = "kron.scheduler.rejected_events", text = REJECTED_TEXT)
     private val jobs: Gauge =
@@ -55,6 +59,14 @@ internal class SchedulerMeters(registry: MeterRegistry, private val name: String
 
     fun misfired() {
         misfires.increment()
+    }
+
+    fun rescheduled() {
+        rescheduled.increment()
+    }
+
+    fun reconciled() {
+        reconciliations.increment()
     }
 
     fun rejectedEvent() {
@@ -101,6 +113,8 @@ internal class SchedulerMeters(registry: MeterRegistry, private val name: String
     private companion object {
         const val SKIPPED_TEXT: String = "The runs of scheduled jobs that were skipped because the job still ran."
         const val MISFIRES_TEXT: String = "The times scheduled jobs missed their time."
+        const val RESCHEDULED_TEXT: String = "The times of scheduled jobs that moved after a change of the clock."
+        const val RECONCILIATIONS_TEXT: String = "The changes of the clock a scheduler was told about."
         const val REJECTED_TEXT: String = "The events of a scheduler that its event bus did not take."
         const val JOBS_TEXT: String = "The jobs a scheduler holds that will fire again."
         const val RUNNING_TEXT: String = "The runs of scheduled jobs that run now."

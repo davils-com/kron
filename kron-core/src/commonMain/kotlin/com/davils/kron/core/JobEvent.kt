@@ -100,17 +100,49 @@ public sealed class JobEvent(public val id: JobId) : Event {
      *
      * @property scheduledAt when the missed run was due.
      * @property policy what the job did about it.
+     * @property cause the change of the clock that showed the miss, if a [Scheduler.reconcile] did; `null` when the
+     *   job noticed the miss when it came due. Since 2.1.0.
      * @since 1.0.0
      */
-    public class Misfired internal constructor(id: JobId, public val scheduledAt: Instant, public val policy: Misfire) :
-        JobEvent(id) {
+    public class Misfired internal constructor(
+        id: JobId,
+        public val scheduledAt: Instant,
+        public val policy: Misfire,
+        public val cause: ClockDisruption?,
+    ) : JobEvent(id) {
         /**
          * Returns the event.
          *
          * @return the event.
          * @since 1.0.0
          */
-        override fun toString(): String = "Misfired($id, scheduledAt=$scheduledAt, policy=$policy)"
+        override fun toString(): String =
+            "Misfired($id, scheduledAt=$scheduledAt, policy=$policy, cause=${cause ?: NONE})"
+    }
+
+    /**
+     * The time of the job moved because the scheduler was told of a change of the clock through
+     * [Scheduler.reconcile].
+     *
+     * @property previous when the job was due before.
+     * @property next when it is due now; `null` if it will not fire again, such as a cron expression without a further
+     *   time in its zone.
+     * @property cause the change of the clock.
+     * @since 2.1.0
+     */
+    public class Rescheduled internal constructor(
+        id: JobId,
+        public val previous: Instant,
+        public val next: Instant?,
+        public val cause: ClockDisruption,
+    ) : JobEvent(id) {
+        /**
+         * Returns the event.
+         *
+         * @return the event.
+         * @since 2.1.0
+         */
+        override fun toString(): String = "Rescheduled($id, previous=$previous, next=${next ?: NONE}, cause=$cause)"
     }
 
     /**
@@ -155,5 +187,7 @@ public sealed class JobEvent(public val id: JobId) : Event {
          * @since 1.0.0
          */
         public val TOPIC: TopicKey<JobEvent> = TopicKey("kron.jobs")
+
+        private const val NONE: String = "none"
     }
 }

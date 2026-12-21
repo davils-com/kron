@@ -53,6 +53,7 @@ internal fun SchedulerLog.write(event: JobEvent) {
         is JobEvent.Finished -> finished(event)
         is JobEvent.Skipped -> skipped(event)
         is JobEvent.Misfired -> misfired(event)
+        is JobEvent.Rescheduled -> rescheduled(event)
         is JobEvent.Completed -> completed(event)
         is JobEvent.Cancelled -> cancelled(event)
     }

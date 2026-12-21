@@ -28,6 +28,7 @@ import com.davils.kore.core.collection.immutableMap
 import com.davils.kore.core.concurrency.Guard
 import com.davils.kore.core.concurrency.guard
 import com.davils.kore.core.failure.isolated
+import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobEvent
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobOutcome
@@ -98,9 +99,18 @@ internal class SchedulerTelemetry(private val configuration: SchedulerConfigurat
         emit(JobEvent.Skipped(id, scheduledAt))
     }
 
-    fun misfired(id: JobId, scheduledAt: Instant, policy: Misfire) {
+    fun misfired(id: JobId, scheduledAt: Instant, policy: Misfire, cause: ClockDisruption?) {
         meters?.misfired()
-        emit(JobEvent.Misfired(id, scheduledAt, policy))
+        emit(JobEvent.Misfired(id = id, scheduledAt = scheduledAt, policy = policy, cause = cause))
+    }
+
+    fun rescheduled(id: JobId, previous: Instant, next: Instant?, cause: ClockDisruption) {
+        meters?.rescheduled()
+        emit(JobEvent.Rescheduled(id = id, previous = previous, next = next, cause = cause))
+    }
+
+    fun reconciled() {
+        meters?.reconciled()
     }
 
     fun completed(id: JobId, isCounted: Boolean) {

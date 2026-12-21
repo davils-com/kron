@@ -117,7 +117,8 @@ class ValuesTest : FunSpec({
             JobEvent.Scheduled(JOB_ID, START).toString() shouldContain "next="
             JobEvent.Started(JOB_ID, START).toString() shouldContain "Started"
             JobEvent.Skipped(JOB_ID, START).toString() shouldContain "Skipped"
-            JobEvent.Misfired(JOB_ID, START, Misfire.Skip).toString() shouldContain "Skip"
+            val misfire = JobEvent.Misfired(id = JOB_ID, scheduledAt = START, policy = Misfire.Skip, cause = null)
+            misfire.toString() shouldContain "Skip"
             JobEvent.Cancelled(JOB_ID).toString() shouldBe "Cancelled($JOB_ID)"
             JobEvent.TOPIC.name.toString() shouldContain "kron.jobs"
         }

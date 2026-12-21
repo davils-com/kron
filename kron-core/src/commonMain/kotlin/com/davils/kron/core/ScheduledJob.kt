@@ -103,6 +103,10 @@ public class ScheduledJob internal constructor(private val runner: JobRunner) {
         runner.cancel()
     }
 
+    internal fun reconcile(disruption: ClockDisruption) {
+        runner.reconcile(disruption)
+    }
+
     /**
      * Returns the job.
      *

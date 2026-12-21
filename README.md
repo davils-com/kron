@@ -93,6 +93,36 @@ the day of week `dL` and `d#n`; when both day fields are restricted a day matche
 `@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight` and `@hourly` are understood. `CronExpression.parse` never
 throws and refuses a text longer than 256 characters before it reads it.
 
+## Changes of the clock
+
+A scheduler waits on a monotonic time source and reads the wall clock only when a job comes due, so on its own it
+cannot see the machine sleep, the wall clock being set or the zone of the system change. A job on an absolute time,
+`once` at an instant or a cron expression, never fires before its time on the wall clock; when the clock went back it
+waits for it again. Whoever observes the system, such as the power and clock notifications of the operating system,
+tells the scheduler what changed:
+
+```kotlin
+scheduler.reconcile(ClockDisruption.Resumed(asleepFor = 2.hours))
+scheduler.reconcile(ClockDisruption.Jumped(delta = (-90).seconds))
+scheduler.reconcile(ClockDisruption.ZoneChanged(TimeZone.of("Europe/Berlin")))
+scheduler.reconcile(ClockDisruption.Unknown)
+```
+
+Every waiting job is then checked against the wall clock as it is now:
+
+- A time that passed by more than the misfire threshold misfires once, `RunOnce` or `Skip`, and the job continues from
+  now; a time that passed by less runs at once.
+- Cron jobs keep their wall times and never fire twice for a time they already fired at, even when the clock went back
+  before it; a cron job that has not fired yet takes an earlier time the clock went back to.
+- Jobs on durations move by the delta of a `Jumped` and, after any other change, never wait longer than their delay or
+  interval from now.
+- `ZoneChanged` moves the cron jobs without a zone of their own, and every job scheduled later, to the new zone;
+  `Scheduler.zone` shows it.
+
+A job whose time moved emits `Rescheduled`; a miss found this way emits `Misfired` with the change as its `cause`.
+Paused jobs keep their new time until they resume, running jobs are not touched, and a stopped scheduler ignores the
+call. kron watches nothing itself; `VirtualClock.jump` of `kron-testing` sets a virtual wall clock in tests.
+
 ## Persistence
 
 A persistent job keeps a `JobRecord` in the `JobStore` of its scheduler: when it fired last, when it fires next and
@@ -118,6 +148,8 @@ A record that is broken is treated as absent and counted in `YamlJobStore.broken
 | `kron.scheduler.run.duration` | `scheduler`, `outcome` | How long runs took |
 | `kron.scheduler.skipped` | `scheduler` | Runs skipped by overlap |
 | `kron.scheduler.misfires` | `scheduler` | Missed times |
+| `kron.scheduler.reconciliations` | `scheduler` | Changes of the clock the scheduler was told about |
+| `kron.scheduler.rescheduled` | `scheduler` | Times of jobs that moved after a change of the clock |
 | `kron.scheduler.rejected_events` | `scheduler` | Events the event bus did not take |
 | `kron.scheduler.jobs` | `scheduler` | Jobs that will fire again |
 | `kron.scheduler.running` | `scheduler` | Runs that run now |
@@ -125,7 +157,7 @@ A record that is broken is treated as absent and counted in `YamlJobStore.broken
 Every run opens the span `kron.job` with the attributes `kron.job.id`, `kron.scheduler` and `kron.job.outcome`. The
 scheduler is a kollect `HealthIndicator`, degraded with `ThresholdCrossed` while a job failed `failureThreshold` runs in
 a row. `Scheduler.events` and the konfetti topic `kron.jobs` carry `Scheduled`, `Started`, `Finished`, `Skipped`,
-`Misfired`, `Completed` and `Cancelled`.
+`Misfired`, `Rescheduled`, `Completed` and `Cancelled`.
 
 ## Shutdown, failures and logging
 

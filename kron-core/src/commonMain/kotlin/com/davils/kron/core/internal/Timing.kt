@@ -16,14 +16,25 @@
 
 package com.davils.kron.core.internal
 
+import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobRecord
 import com.davils.kron.core.trigger.EveryMode
 import com.davils.kron.core.trigger.Trigger
 import kotlinx.datetime.TimeZone
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.time.Duration
 import kotlin.time.Instant
 
-internal class Timing(private val trigger: Trigger, private val zone: TimeZone) {
+@OptIn(ExperimentalAtomicApi::class)
+internal class Timing(private val trigger: Trigger, zone: TimeZone) {
+    private val currentZone = AtomicReference(zone)
+
     val isAwaitingRuns: Boolean get() = (trigger as? Trigger.Every)?.mode == EveryMode.FixedDelay
+
+    val isOnWallClock: Boolean get() = trigger is Trigger.Once || trigger is Trigger.Cron
+
+    val zone: TimeZone get() = currentZone.load()
 
     fun initial(record: JobRecord?, now: Instant): Instant? {
         val known = record?.takeIf { stored -> stored.fingerprint == trigger.fingerprint } ?: return first(now)
@@ -44,6 +55,35 @@ internal class Timing(private val trigger: Trigger, private val zone: TimeZone) 
         is Trigger.Cron -> trigger.expression.next(now, zone)
     }
 
+    fun realigned(due: Instant, now: Instant, anchor: Instant?, disruption: ClockDisruption): Instant? {
+        if (disruption is ClockDisruption.ZoneChanged) {
+            return rezoned(due = due, now = now, anchor = anchor, changed = disruption.zone)
+        }
+        return moved(due = due, now = now, anchor = anchor, disruption = disruption)
+    }
+
+    private fun moved(due: Instant, now: Instant, anchor: Instant?, disruption: ClockDisruption): Instant? {
+        if (disruption is ClockDisruption.Jumped && !isOnWallClock) return due + disruption.delta
+        return ahead(due = due, now = now, anchor = anchor)
+    }
+
+    private fun rezoned(due: Instant, now: Instant, anchor: Instant?, changed: TimeZone): Instant? {
+        val isFollowing = trigger is Trigger.Cron && trigger.zone == null
+        if (!isFollowing) return due
+        currentZone.store(changed)
+        return ahead(due = due, now = now, anchor = anchor)
+    }
+
+    private fun ahead(due: Instant, now: Instant, anchor: Instant?): Instant? {
+        if (due <= now) return due
+        return when (trigger) {
+            is Trigger.Once -> due
+            is Trigger.Delayed -> minOf(a = due, b = now + trigger.after)
+            is Trigger.Every -> minOf(a = due, b = now + spanOf(trigger, anchor))
+            is Trigger.Cron -> trigger.expression.next(latest(now, anchor), zone)
+        }
+    }
+
     private fun first(now: Instant): Instant? = when (trigger) {
         is Trigger.Once -> trigger.at
         is Trigger.Delayed -> now + trigger.after
@@ -54,5 +94,15 @@ internal class Timing(private val trigger: Trigger, private val zone: TimeZone) 
     private fun every(every: Trigger.Every, scheduled: Instant, finished: Instant): Instant = when (every.mode) {
         EveryMode.FixedRate -> scheduled + every.interval
         EveryMode.FixedDelay -> finished + every.interval
+    }
+
+    private fun spanOf(every: Trigger.Every, anchor: Instant?): Duration {
+        if (anchor == null) return every.initialDelay
+        return every.interval
+    }
+
+    private fun latest(now: Instant, anchor: Instant?): Instant {
+        if (anchor == null) return now
+        return maxOf(a = now, b = anchor)
     }
 }
