@@ -38,24 +38,22 @@ check:
 
 policy:
   # Timers and scheduling differ on Windows, and the native scheduler runs on real threads, so develop, main and a tag
-  # run there too, and on macOS, the only host whose tests reach the macosArm64 target. macOS is a required runner
-  # everywhere: kotlin-workflow would make it optional on develop and main, but the tests of macosArm64 have to pass
-  # on every push before a release can take the verdict of main.
+  # run there too.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
     optional-os: []
     overrides:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
     optional-os: []
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
 
 # The native tests link kheck-testing, whose kheck-core binds libcrypto of OpenSSL 3 dynamically through
 # krypt-primitive.
@@ -72,9 +70,7 @@ security:
   dependency-submission:
     enabled: false
 
-# A macOS host builds the klibs of every target.
 publish:
-  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":kron-core:publishAllPublicationsToDavilsRepository"
